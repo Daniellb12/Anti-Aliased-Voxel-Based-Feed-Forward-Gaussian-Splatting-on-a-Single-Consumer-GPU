@@ -1,0 +1,25 @@
+# Python / build
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Outputs & checkpoints
+outputs/
+wandb/
+*.ckpt
+*.pth
+*.pt
+*.safetensors
+*.ply
+*.mp4
+
+# Third-party repos (pinned in reports/0.2_codebases.md and third_party/PINNED_COMMITS.txt)
+third_party/*/
+!third_party/PINNED_COMMITS.txt
+
+# Local datasets
+datasets/

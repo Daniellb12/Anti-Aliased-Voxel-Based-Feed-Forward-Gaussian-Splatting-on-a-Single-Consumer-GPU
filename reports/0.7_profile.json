@@ -1,0 +1,183 @@
+{
+  "gpu": "NVIDIA GeForce RTX 3080 Ti",
+  "scene": "ff3eee34e57cf3e5",
+  "inference": [
+    {
+      "n_ctx": 6,
+      "n_tgt": 8,
+      "oom": false,
+      "peak_alloc_gb": 7.091,
+      "peak_reserved_gb": 7.971,
+      "sec_total": 1.004,
+      "gaussians": 392632
+    },
+    {
+      "n_ctx": 8,
+      "n_tgt": 8,
+      "oom": false,
+      "peak_alloc_gb": 9.319,
+      "peak_reserved_gb": 10.479,
+      "sec_total": 1.346,
+      "gaussians": 523357
+    }
+  ],
+  "training": [
+    {
+      "n_ctx": 2,
+      "n_tgt": 2,
+      "recompute": false,
+      "oom": false,
+      "peak_alloc_gb": 4.445,
+      "peak_reserved_gb": 5.951,
+      "sec_per_step": 0.421,
+      "steps_per_day": 205352,
+      "gaussians": 130886,
+      "trainable_params_m": 17.41
+    },
+    {
+      "n_ctx": 2,
+      "n_tgt": 2,
+      "recompute": true,
+      "oom": false,
+      "peak_alloc_gb": 3.82,
+      "peak_reserved_gb": 4.992,
+      "sec_per_step": 0.448,
+      "steps_per_day": 192903,
+      "gaussians": 130886,
+      "trainable_params_m": 17.41
+    },
+    {
+      "n_ctx": 2,
+      "n_tgt": 4,
+      "recompute": false,
+      "oom": false,
+      "peak_alloc_gb": 4.534,
+      "peak_reserved_gb": 5.598,
+      "sec_per_step": 0.368,
+      "steps_per_day": 234866,
+      "gaussians": 130886,
+      "trainable_params_m": 17.41
+    },
+    {
+      "n_ctx": 2,
+      "n_tgt": 4,
+      "recompute": true,
+      "oom": false,
+      "peak_alloc_gb": 3.909,
+      "peak_reserved_gb": 5.129,
+      "sec_per_step": 0.431,
+      "steps_per_day": 200310,
+      "gaussians": 130886,
+      "trainable_params_m": 17.41
+    },
+    {
+      "n_ctx": 3,
+      "n_tgt": 2,
+      "recompute": false,
+      "oom": false,
+      "peak_alloc_gb": 5.994,
+      "peak_reserved_gb": 9.641,
+      "sec_per_step": 0.529,
+      "steps_per_day": 163251,
+      "gaussians": 196537,
+      "trainable_params_m": 17.41
+    },
+    {
+      "n_ctx": 3,
+      "n_tgt": 2,
+      "recompute": true,
+      "oom": false,
+      "peak_alloc_gb": 5.206,
+      "peak_reserved_gb": 8.982,
+      "sec_per_step": 0.573,
+      "steps_per_day": 150900,
+      "gaussians": 196537,
+      "trainable_params_m": 17.41
+    },
+    {
+      "n_ctx": 3,
+      "n_tgt": 4,
+      "recompute": false,
+      "oom": false,
+      "peak_alloc_gb": 6.118,
+      "peak_reserved_gb": 9.754,
+      "sec_per_step": 0.482,
+      "steps_per_day": 179120,
+      "gaussians": 196537,
+      "trainable_params_m": 17.41
+    },
+    {
+      "n_ctx": 3,
+      "n_tgt": 4,
+      "recompute": true,
+      "oom": false,
+      "peak_alloc_gb": 5.223,
+      "peak_reserved_gb": 8.982,
+      "sec_per_step": 0.577,
+      "steps_per_day": 149708,
+      "gaussians": 196537,
+      "trainable_params_m": 17.41
+    },
+    {
+      "n_ctx": 4,
+      "n_tgt": 2,
+      "recompute": false,
+      "oom": false,
+      "peak_alloc_gb": 7.136,
+      "peak_reserved_gb": 11.758,
+      "sec_per_step": 1.643,
+      "steps_per_day": 52585,
+      "gaussians": 261724,
+      "trainable_params_m": 17.41
+    },
+    {
+      "n_ctx": 4,
+      "n_tgt": 2,
+      "recompute": true,
+      "oom": false,
+      "peak_alloc_gb": 6.53,
+      "peak_reserved_gb": 11.285,
+      "sec_per_step": 1.33,
+      "steps_per_day": 64973,
+      "gaussians": 261724,
+      "trainable_params_m": 17.41
+    },
+    {
+      "n_ctx": 4,
+      "n_tgt": 4,
+      "recompute": false,
+      "oom": false,
+      "peak_alloc_gb": 7.184,
+      "peak_reserved_gb": 11.902,
+      "sec_per_step": 1.763,
+      "steps_per_day": 49019,
+      "gaussians": 261724,
+      "trainable_params_m": 17.41
+    },
+    {
+      "n_ctx": 4,
+      "n_tgt": 4,
+      "recompute": true,
+      "oom": false,
+      "peak_alloc_gb": 6.542,
+      "peak_reserved_gb": 11.285,
+      "sec_per_step": 1.379,
+      "steps_per_day": 62652,
+      "gaussians": 261724,
+      "trainable_params_m": 17.41
+    }
+  ],
+  "recommended_under_11gb": {
+    "n_ctx": 4,
+    "n_tgt": 4,
+    "recompute": true,
+    "oom": false,
+    "peak_alloc_gb": 6.542,
+    "peak_reserved_gb": 11.285,
+    "sec_per_step": 1.379,
+    "steps_per_day": 62652,
+    "gaussians": 261724,
+    "trainable_params_m": 17.41
+  },
+  "gate3_pass": true
+}

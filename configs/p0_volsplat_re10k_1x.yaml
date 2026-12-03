@@ -1,0 +1,27 @@
+# Phase 0 Task 0.4: Reproduce VolSplat 1x on RE10K (6 context views, 8 target views)
+experiment: p0_volsplat_re10k_1x
+phase: 0
+task: "0.4"
+seed: 111123
+
+model:
+  name: volsplat
+  volsplat_root: third_party/volsplat
+  checkpoint: ../volsplat-re10k-256x256/volsplat-re10k-256x256.ckpt
+  num_scales: 2
+  upsample_factor: 2
+  lowest_feature_resolution: 4
+  monodepth_vit_type: vitb
+
+dataset:
+  name: re10k
+  root: ../re10k
+  index_path: eval/splits/re10k_eval_6v.json
+  num_context_views: 6
+  test_chunk_interval: 10
+  image_shape: [256, 256]
+
+eval:
+  scales: [0.25, 0.5, 1.0, 2.0, 4.0]
+  screen_filter: dilation
+  lod: all
