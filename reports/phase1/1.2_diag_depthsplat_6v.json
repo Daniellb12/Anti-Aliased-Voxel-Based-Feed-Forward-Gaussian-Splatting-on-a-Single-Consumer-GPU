@@ -1,0 +1,129 @@
+{
+  "model": "depthsplat",
+  "checkpoint": "/mnt/c/Users/Daniel/740_Test_Piece/checkpoints/depthsplat-re10k-baseline-256x256.ckpt",
+  "num_context_views": 6,
+  "num_scenes": 100,
+  "sigma_s": 0.2,
+  "sqrt_s": 0.4472135954999579,
+  "s_min_mean_quantiles_10_25_50_75_90": [
+    0.0007416612695669755,
+    0.0012482511339476333,
+    0.0022289234574418516,
+    0.003991768290288747,
+    0.0068593074718955906
+  ],
+  "frustum": {
+    "total_gaussians": 39321600,
+    "visible_gaussians": 39247121,
+    "visible_fraction": 0.9981059010823568,
+    "bind_rate_sigma_0p2_on_smin_visible": 0.5896235293284315,
+    "bind_rate_sigma_0p2_on_smin_all": 0.5885067240397135,
+    "bind_rate_sqrt_0p2_on_smin_visible": 0.8791116678341833,
+    "bind_rate_sigma_0p2_on_smid_visible": 0.45398580955785267,
+    "bind_rate_sigma_0p2_on_smax_visible": 0.3464370291008097,
+    "vis_count_fractions": {
+      "0": 0.001894098917643229,
+      "1": 0.028744659423828124,
+      "2": 0.039724451700846354,
+      "3": 0.05364568074544271,
+      "4": 0.07219009399414063,
+      "5": 0.09770317077636718,
+      "6": 0.7060978444417317
+    },
+    "single_view_anchor_fraction": 0.028744659423828124,
+    "depth_bins": {
+      "[0, 1.5)": {
+        "count": 5547803,
+        "frac_of_visible": 0.14135566784631157,
+        "bind_rate_sigma_min": 0.4840281819668074,
+        "bind_rate_sqrt_min": 0.8118518267501568,
+        "mean_bound_to_smin_ratio": 1.5169587620019762
+      },
+      "[1.5, 3.0)": {
+        "count": 16662171,
+        "frac_of_visible": 0.4245450513427469,
+        "bind_rate_sigma_min": 0.5345196013172593,
+        "bind_rate_sqrt_min": 0.8612507937891167,
+        "mean_bound_to_smin_ratio": 1.6699404697911495
+      },
+      "[3.0, 6.0)": {
+        "count": 11552789,
+        "frac_of_visible": 0.29436016466023074,
+        "bind_rate_sigma_min": 0.6071345196385046,
+        "bind_rate_sqrt_min": 0.8963049528559727,
+        "mean_bound_to_smin_ratio": 2.0610460981251797
+      },
+      "[6.0, 12.0)": {
+        "count": 3160248,
+        "frac_of_visible": 0.08052177890959186,
+        "bind_rate_sigma_min": 0.7392138211937798,
+        "bind_rate_sqrt_min": 0.9454074490356453,
+        "mean_bound_to_smin_ratio": 3.7700624649662298
+      },
+      "[12.0, inf)": {
+        "count": 2324110,
+        "frac_of_visible": 0.05921733724111891,
+        "bind_rate_sigma_min": 0.9462891171244047,
+        "bind_rate_sqrt_min": 0.9921027834310768,
+        "mean_bound_to_smin_ratio": 13.028993178140139
+      }
+    }
+  },
+  "occlusion_aware": {
+    "total_gaussians": 39321600,
+    "visible_gaussians": 38861873,
+    "visible_fraction": 0.9883085378011067,
+    "bind_rate_sigma_0p2_on_smin_visible": 0.5957345133622355,
+    "bind_rate_sigma_0p2_on_smin_all": 0.5887695058186849,
+    "bind_rate_sqrt_0p2_on_smin_visible": 0.8837939180131642,
+    "bind_rate_sigma_0p2_on_smid_visible": 0.4602608062663372,
+    "bind_rate_sigma_0p2_on_smax_visible": 0.35241505215150076,
+    "vis_count_fractions": {
+      "0": 0.01169146219889323,
+      "1": 0.11734850565592447,
+      "2": 0.13238085428873697,
+      "3": 0.1291094462076823,
+      "4": 0.14255894978841147,
+      "5": 0.17590181986490885,
+      "6": 0.2910089619954427
+    },
+    "single_view_anchor_fraction": 0.11734850565592447,
+    "depth_bins": {
+      "[0, 1.5)": {
+        "count": 5395508,
+        "frac_of_visible": 0.13883808430952363,
+        "bind_rate_sigma_min": 0.4897381303113627,
+        "bind_rate_sqrt_min": 0.8159847043132917,
+        "mean_bound_to_smin_ratio": 1.5295909596699448
+      },
+      "[1.5, 3.0)": {
+        "count": 16361854,
+        "frac_of_visible": 0.421025872839428,
+        "bind_rate_sigma_min": 0.5377141245729243,
+        "bind_rate_sqrt_min": 0.8649104801937482,
+        "mean_bound_to_smin_ratio": 1.6818726065911926
+      },
+      "[3.0, 6.0)": {
+        "count": 11610432,
+        "frac_of_visible": 0.2987615136305962,
+        "bind_rate_sigma_min": 0.6150312925479431,
+        "bind_rate_sqrt_min": 0.902180556244591,
+        "mean_bound_to_smin_ratio": 2.093368908674056
+      },
+      "[6.0, 12.0)": {
+        "count": 3196961,
+        "frac_of_visible": 0.08226471740052262,
+        "bind_rate_sigma_min": 0.7475458724707621,
+        "bind_rate_sqrt_min": 0.9496277871390987,
+        "mean_bound_to_smin_ratio": 3.805871987364212
+      },
+      "[12.0, inf)": {
+        "count": 2297118,
+        "frac_of_visible": 0.059109811819929525,
+        "bind_rate_sigma_min": 0.9491541139810841,
+        "bind_rate_sqrt_min": 0.9930125487676297,
+        "mean_bound_to_smin_ratio": 13.147915412085323
+      }
+    }
+  }
+}

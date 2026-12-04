@@ -408,6 +408,30 @@ def render_gaussians_dilation(
     return torch.stack(images, dim=0)  # [V, 3, H, W]
 
 
+def convert_dgr_sh_to_gsplat(shs: Tensor) -> Tensor:
+    """Convert SH coefficients [N, K, 3] from dcharatan/diff-gaussian-rasterization-modified
+    (e3nn Y-up l=2 convention used by pixelSplat/DepthSplat/VolSplat) to standard 3DGS/gsplat
+    (Z-up l=2 convention). Exact orthogonal change of basis (43.7 dB parity at deg=2).
+    """
+    if shs.shape[1] < 9:
+        return shs
+    s3_2 = math.sqrt(3.0) / 2.0
+    m_l2 = torch.tensor(
+        [
+            [0.0, -1.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 1.0, 0.0],
+            [0.0, 0.0, -0.5, 0.0, s3_2],
+            [-1.0, 0.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, -s3_2, 0.0, -0.5],
+        ],
+        dtype=shs.dtype,
+        device=shs.device,
+    )
+    out = shs.clone()
+    out[:, 4:9, :] = torch.einsum("ij,gjc->gic", m_l2, shs[:, 4:9, :])
+    return out
+
+
 def render_gaussians_mip(
     gaussians: SceneGaussians,
     extrinsics_c2w: Tensor,  # [V, 4, 4]
@@ -417,6 +441,7 @@ def render_gaussians_mip(
     image_shape: Tuple[int, int],
     background_color: Optional[Tensor] = None,
     eps2d: float = 0.3,
+    sh_convention: Literal["dgr", "gsplat"] = "dgr",
 ) -> Tensor:
     """Render using gsplat with 2D Mip-Splatting antialiased rasterize mode."""
     from gsplat import rasterization
@@ -435,6 +460,8 @@ def render_gaussians_mip(
     sh_degree = math.isqrt(d_sh) - 1
     # gsplat expects colors as [N, K, 3] for SH, or [N, 3] when sh_degree=None
     shs = rearrange(gaussians.harmonics, "g c n -> g n c").contiguous()
+    if sh_convention == "dgr" and sh_degree >= 2:
+        shs = convert_dgr_sh_to_gsplat(shs).contiguous()
     viewmats = extrinsics_c2w.inverse().contiguous()  # [V, 4, 4] world-to-cam
     Ks = intrinsics_px.contiguous()  # [V, 3, 3]
 
@@ -597,6 +624,21 @@ def evaluate_scene_multiscale(
     results: Dict[float, ScaleMetrics] = {}
     renders_out: Optional[Dict[float, Tensor]] = {} if return_renders else None
 
+    # Precompute (scales, rotations) once per scene if needed by mip rasterizer
+    if screen_filter == "mip" and (gaussians.scales is None or gaussians.rotations is None):
+        assert gaussians.covariances is not None
+        sc, qt = cov3d_to_scales_quats(gaussians.covariances)
+        gaussians = SceneGaussians(
+            means=gaussians.means,
+            opacities=gaussians.opacities,
+            harmonics=gaussians.harmonics,
+            covariances=gaussians.covariances,
+            scales=sc,
+            rotations=qt,
+            levels=gaussians.levels,
+            voxel_sizes=gaussians.voxel_sizes,
+        )
+
     for s in scales:
         if torch.cuda.is_available():
             torch.cuda.synchronize()
@@ -727,6 +769,66 @@ def save_multiscale_grid(
     canvas.save(save_path)
 
 
+def save_comparison_grid(
+    renders_dilation: Dict[float, Tensor],
+    renders_mip: Dict[float, Tensor],
+    gt_1x: Tensor,
+    save_path: Path,
+    real_hr_gt_by_scale: Optional[Dict[float, Tensor]] = None,
+    view_idx: int = 0,
+    tile_size: int = 256,
+    title: str = "",
+) -> None:
+    """Save a 3-row 5-scale comparison grid: GT vs Dilation vs Mip (Task 1.4)."""
+    scales = sorted(renders_dilation.keys())
+    label_h = 24
+    title_h = 28 if title else 0
+    pad = 4
+    n_cols = len(scales)
+    grid_w = n_cols * (tile_size + pad) + pad
+    grid_h = title_h + 3 * (tile_size + label_h + pad) + pad
+    canvas = Image.new("RGB", (grid_w, grid_h), color=(20, 20, 20))
+    draw = ImageDraw.Draw(canvas)
+    if title:
+        draw.text((pad + 4, 6), title, fill=(245, 245, 245))
+
+    gt_view = gt_1x[view_idx : view_idx + 1].detach().cpu().float()
+
+    for col, s in enumerate(scales):
+        dil_v = renders_dilation[s][view_idx : view_idx + 1].float()
+        mip_v = renders_mip[s][view_idx : view_idx + 1].float()
+        hw = (dil_v.shape[-2], dil_v.shape[-1])
+        if abs(s - 1.0) < 1e-6:
+            gt_s, gt_lbl = gt_view, "native"
+        elif s < 1.0:
+            gt_s, gt_lbl = make_zoom_out_gt(gt_view, hw), "area"
+        elif real_hr_gt_by_scale is not None and s in real_hr_gt_by_scale:
+            gt_s, gt_lbl = real_hr_gt_by_scale[s][view_idx : view_idx + 1].detach().cpu().float(), "real HR"
+        else:
+            gt_s, gt_lbl = make_hrrc_gt(gt_view, hw), "HRRC"
+
+        psnr_dil = float(compute_psnr(gt_s, dil_v).item())
+        psnr_mip = float(compute_psnr(gt_s, mip_v).item())
+
+        def _to_tile(t: Tensor) -> Image.Image:
+            disp = F.interpolate(t, size=(tile_size, tile_size), mode="nearest")[0]
+            return Image.fromarray((disp.permute(1, 2, 0).numpy() * 255.0).clip(0, 255).astype(np.uint8))
+
+        x = pad + col * (tile_size + pad)
+        rows_data = [
+            (f"GT {format_scale_label(s)} ({hw[0]}x{hw[1]}, {gt_lbl})", _to_tile(gt_s)),
+            (f"Dilation {format_scale_label(s)} | {psnr_dil:.2f} dB", _to_tile(dil_v)),
+            (f"Mip 2D {format_scale_label(s)} | {psnr_mip:.2f} dB", _to_tile(mip_v)),
+        ]
+        for r_idx, (lbl, pil_img) in enumerate(rows_data):
+            y = title_h + pad + r_idx * (tile_size + label_h + pad)
+            draw.text((x + 4, y + 4), lbl, fill=(235, 235, 235))
+            canvas.paste(pil_img, (x, y + label_h))
+
+    save_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(save_path)
+
+
 def format_markdown_table(agg: Dict[float, Dict[str, float]]) -> str:
     """Format aggregated per-scale metrics in Plan 3's standard 5-column layout."""
     scales = sorted(agg.keys())
@@ -749,6 +851,13 @@ def format_markdown_table(agg: Dict[float, Dict[str, float]]) -> str:
     return "\n".join(lines)
 
 
+def _clear_src_modules() -> None:
+    """Remove cached `src.*` modules so volsplat and depthsplat don't collide."""
+    to_del = [k for k in list(sys.modules.keys()) if k == "src" or k.startswith("src.")]
+    for k in to_del:
+        del sys.modules[k]
+
+
 def _load_volsplat_model_and_loader(
     volsplat_root: Path,
     checkpoint_path: Path,
@@ -757,9 +866,12 @@ def _load_volsplat_model_and_loader(
     num_context_views: int = 6,
     test_chunk_interval: int = 10,
     seed: int = 111123,
+    build_loader: bool = True,
 ):
     """Instantiate VolSplat ModelWrapper + RE10K test DataLoader from third_party/volsplat."""
+    _clear_src_modules()
     volsplat_str = str(volsplat_root.resolve())
+    sys.path = [p for p in sys.path if "third_party/depthsplat" not in p]
     if volsplat_str not in sys.path:
         sys.path.insert(0, volsplat_str)
 
@@ -822,38 +934,261 @@ def _load_volsplat_model_and_loader(
     model.load_state_dict(state_dict, strict=False)
     model = model.cuda().eval()
 
-    data_module = DataModule(cfg.dataset, cfg.data_loader, step_tracker, global_rank=0)
-    test_loader = data_module.test_dataloader()
+    test_loader = None
+    if build_loader:
+        data_module = DataModule(cfg.dataset, cfg.data_loader, step_tracker, global_rank=0)
+        test_loader = data_module.test_dataloader()
     return model, test_loader, cfg
 
 
+def _load_depthsplat_model_and_loader(
+    depthsplat_root: Path,
+    checkpoint_path: Path,
+    dataset_root: Path,
+    index_path: Path,
+    num_context_views: int = 2,
+    test_chunk_interval: int = 10,
+    seed: int = 111123,
+    build_loader: bool = True,
+):
+    """Instantiate DepthSplat ModelWrapper + RE10K test DataLoader from third_party/depthsplat."""
+    _clear_src_modules()
+    ds_str = str(depthsplat_root.resolve())
+    sys.path = [p for p in sys.path if "third_party/volsplat" not in p]
+    if ds_str not in sys.path:
+        sys.path.insert(0, ds_str)
+
+    from hydra import compose, initialize_config_dir
+    from hydra.core.global_hydra import GlobalHydra
+    from src.config import load_typed_root_config
+    from src.dataset.data_module import DataModule
+    from src.global_cfg import set_cfg
+    from src.loss import get_losses
+    from src.misc.step_tracker import StepTracker
+    from src.model.decoder import get_decoder
+    from src.model.encoder import get_encoder
+    from src.model.model_wrapper import ModelWrapper
+
+    if GlobalHydra.instance().is_initialized():
+        GlobalHydra.instance().clear()
+
+    overrides = [
+        "+experiment=re10k",
+        "data_loader.train.batch_size=1",
+        "data_loader.test.num_workers=2",
+        f"dataset.roots=[{dataset_root.resolve().as_posix()}]",
+        f"dataset.test_chunk_interval={test_chunk_interval}",
+        "dataset/view_sampler=evaluation",
+        f"dataset.view_sampler.num_context_views={num_context_views}",
+        f"dataset.view_sampler.index_path={index_path.resolve().as_posix()}",
+        "model.encoder.num_scales=2",
+        "model.encoder.upsample_factor=2",
+        "model.encoder.lowest_feature_resolution=4",
+        "model.encoder.monodepth_vit_type=vitb",
+        "mode=test",
+        f"seed={seed}",
+        f"checkpointing.pretrained_model={checkpoint_path.resolve().as_posix()}",
+    ]
+
+    with initialize_config_dir(
+        version_base=None, config_dir=str((depthsplat_root / "config").resolve())
+    ):
+        cfg_dict = compose(config_name="main", overrides=overrides)
+
+    set_cfg(cfg_dict)
+    cfg = load_typed_root_config(cfg_dict)
+
+    step_tracker = StepTracker()
+    encoder, encoder_visualizer = get_encoder(cfg.model.encoder)
+    decoder = get_decoder(cfg.model.decoder, cfg.dataset)
+    model = ModelWrapper(
+        cfg.optimizer,
+        cfg.test,
+        cfg.train,
+        encoder,
+        encoder_visualizer,
+        decoder,
+        get_losses(cfg.loss),
+        step_tracker,
+    )
+
+    ckpt = torch.load(checkpoint_path, map_location="cpu")
+    state_dict = ckpt["state_dict"] if "state_dict" in ckpt else ckpt
+    # Handle checkpoint prefixes if needed
+    res = model.load_state_dict(state_dict, strict=False)
+    print(
+        f"[DepthSplat] Loaded {checkpoint_path.name}: missing={len(res.missing_keys)}, unexpected={len(res.unexpected_keys)}",
+        flush=True,
+    )
+    model = model.cuda().eval()
+
+    test_loader = None
+    if build_loader:
+        data_module = DataModule(cfg.dataset, cfg.data_loader, step_tracker, global_rank=0)
+        test_loader = data_module.test_dataloader()
+    return model, test_loader, cfg
+
+
+def _rescale_and_center_crop_pil(img: Image.Image, target_hw: Tuple[int, int]) -> Tuple[Tensor, float, float]:
+    """Exact match to VolSplat/DepthSplat crop_shim.rescale_and_crop on a PIL image."""
+    w_in, h_in = img.size
+    h_out, w_out = target_hw
+    scale_factor = max(h_out / h_in, w_out / w_in)
+    h_scaled = round(h_in * scale_factor)
+    w_scaled = round(w_in * scale_factor)
+    resized = img.resize((w_scaled, h_scaled), Image.BILINEAR)
+    row = (h_scaled - h_out) // 2
+    col = (w_scaled - w_out) // 2
+    cropped = resized.crop((col, row, col + w_out, row + h_out))
+    arr = np.asarray(cropped, dtype=np.float32) / 255.0
+    tensor = torch.from_numpy(arr).permute(2, 0, 1).contiguous()
+    return tensor, w_scaled / w_out, h_scaled / h_out
+
+
+def _iter_dl3dv_batches(
+    dataset_root: Path,
+    index_path: Path,
+    base_hw: Tuple[int, int] = (256, 256),
+    near_val: float = 0.5,
+    far_val: float = 100.0,
+):
+    """Yield (batch, real_hr_gt_by_scale) for DL3DV 960p .torch chunks.
+
+    Each source frame is 540x960, so 2x (512x512) has exact REAL high-res GT
+    directly cropped/resized from the native 540x960 source image.
+    """
+    from io import BytesIO
+
+    test_dir = dataset_root / "test"
+    chunk_index = json.loads((test_dir / "index.json").read_text())
+    split = json.loads(index_path.read_text())
+
+    # Group scenes by chunk file so each .torch chunk is loaded once
+    by_chunk: Dict[str, List[str]] = {}
+    for scene_key, entry in split.items():
+        if entry is None or scene_key not in chunk_index:
+            continue
+        by_chunk.setdefault(chunk_index[scene_key], []).append(scene_key)
+
+    for chunk_fname in sorted(by_chunk.keys()):
+        chunk = torch.load(test_dir / chunk_fname, map_location="cpu")
+        ex_map = {ex["key"]: ex for ex in chunk}
+        for scene_key in sorted(by_chunk[chunk_fname]):
+            if scene_key not in ex_map:
+                continue
+            ex = ex_map[scene_key]
+            cams = ex["cameras"]  # [T, 18]: fx, fy, cx, cy, 0, 0, w2c(12)
+            raw_imgs = ex["images"]
+            ctx_ids = split[scene_key]["context"]
+            tgt_ids = split[scene_key]["target"]
+            if max(ctx_ids + tgt_ids) >= len(raw_imgs):
+                continue
+
+            def _build_views(ids: List[int], hw: Tuple[int, int]):
+                imgs, exts, ints = [], [], []
+                for idx in ids:
+                    pil = Image.open(BytesIO(raw_imgs[idx].numpy().tobytes())).convert("RGB")
+                    t_img, fx_mul, fy_mul = _rescale_and_center_crop_pil(pil, hw)
+                    imgs.append(t_img)
+
+                    c = cams[idx]
+                    K = torch.eye(3, dtype=torch.float32)
+                    K[0, 0] = c[0] * fx_mul
+                    K[1, 1] = c[1] * fy_mul
+                    K[0, 2] = c[2]
+                    K[1, 2] = c[3]
+                    ints.append(K)
+
+                    w2c = torch.eye(4, dtype=torch.float32)
+                    w2c[:3, :4] = c[6:].reshape(3, 4)
+                    c2w = torch.linalg.inv(w2c)
+                    exts.append(c2w)
+
+                v = len(ids)
+                return {
+                    "image": torch.stack(imgs, dim=0).unsqueeze(0),
+                    "extrinsics": torch.stack(exts, dim=0).unsqueeze(0),
+                    "intrinsics": torch.stack(ints, dim=0).unsqueeze(0),
+                    "near": torch.full((1, v), near_val, dtype=torch.float32),
+                    "far": torch.full((1, v), far_val, dtype=torch.float32),
+                    "index": torch.tensor([ids], dtype=torch.int64),
+                }
+
+            ctx_views = _build_views(ctx_ids, base_hw)
+            tgt_views = _build_views(tgt_ids, base_hw)
+
+            # Real high-res 2x (512x512) GT directly from 540x960 source frames!
+            hr_hw = (base_hw[0] * 2, base_hw[1] * 2)
+            hr_imgs = []
+            for idx in tgt_ids:
+                pil = Image.open(BytesIO(raw_imgs[idx].numpy().tobytes())).convert("RGB")
+                if min(pil.size[0], pil.size[1]) >= max(hr_hw):
+                    t_hr, _, _ = _rescale_and_center_crop_pil(pil, hr_hw)
+                    hr_imgs.append(t_hr)
+            real_hr = {2.0: torch.stack(hr_imgs, dim=0)} if len(hr_imgs) == len(tgt_ids) else None
+
+            batch = {
+                "scene": [scene_key],
+                "context": ctx_views,
+                "target": tgt_views,
+            }
+            yield batch, real_hr
+
+
 @torch.no_grad()
-def run_volsplat_eval(args: argparse.Namespace) -> Dict[str, object]:
+def run_eval(args: argparse.Namespace) -> Dict[str, object]:
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
 
-    volsplat_root = Path(args.volsplat_root)
     ckpt_path = Path(args.checkpoint)
     dataset_root = Path(args.dataset_root)
     index_path = Path(args.index_path)
     scales = [float(x) for x in args.scales.split(",")]
-
-    model, test_loader, _ = _load_volsplat_model_and_loader(
-        volsplat_root=volsplat_root,
-        checkpoint_path=ckpt_path,
-        dataset_root=dataset_root,
-        index_path=index_path,
-        num_context_views=args.num_context_views,
-        test_chunk_interval=args.test_chunk_interval,
-        seed=args.seed,
+    filters: List[ScreenFilterMode] = (
+        ["dilation", "mip"] if args.screen_filter == "both" else [args.screen_filter]
     )
 
-    per_scale_records: Dict[float, List[ScaleMetrics]] = {s: [] for s in scales}
-    per_scene_1x: Dict[str, Dict[str, float]] = {}
+    build_loader = args.dataset == "re10k"
+    if args.model == "volsplat":
+        model, test_loader, _ = _load_volsplat_model_and_loader(
+            volsplat_root=Path(args.volsplat_root),
+            checkpoint_path=ckpt_path,
+            dataset_root=dataset_root,
+            index_path=index_path,
+            num_context_views=args.num_context_views,
+            test_chunk_interval=args.test_chunk_interval,
+            seed=args.seed,
+            build_loader=build_loader,
+        )
+    elif args.model == "depthsplat":
+        model, test_loader, _ = _load_depthsplat_model_and_loader(
+            depthsplat_root=Path(args.depthsplat_root),
+            checkpoint_path=ckpt_path,
+            dataset_root=dataset_root,
+            index_path=index_path,
+            num_context_views=args.num_context_views,
+            test_chunk_interval=args.test_chunk_interval,
+            seed=args.seed,
+            build_loader=build_loader,
+        )
+    else:
+        raise ValueError(f"Unsupported model: {args.model}")
+
+    if args.dataset == "re10k":
+        iterator = ((b, None) for b in test_loader)
+    elif args.dataset == "dl3dv":
+        iterator = _iter_dl3dv_batches(dataset_root, index_path, base_hw=(256, 256))
+    else:
+        raise ValueError(f"Unsupported dataset: {args.dataset}")
+
+    per_filter_records: Dict[str, Dict[float, List[ScaleMetrics]]] = {
+        flt: {s: [] for s in scales} for flt in filters
+    }
+    per_scene_1x: Dict[str, Dict[str, Dict[str, float]]] = {flt: {} for flt in filters}
     scene_names: List[str] = []
     saved_grid = False
 
-    for idx, batch in enumerate(test_loader):
+    for idx, (batch, real_hr) in enumerate(iterator):
         if args.max_scenes is not None and idx >= args.max_scenes:
             break
 
@@ -877,62 +1212,103 @@ def run_volsplat_eval(args: argparse.Namespace) -> Dict[str, object]:
         need_renders = bool(args.save_grid) and not saved_grid and (
             args.grid_scene is None or scene == args.grid_scene
         )
-        res, renders = evaluate_scene_multiscale(
-            gaussians=sg,
-            target_gt_1x=batch["target"]["image"][0],
-            extrinsics_c2w=batch["target"]["extrinsics"][0],
-            intrinsics_norm=batch["target"]["intrinsics"][0],
-            near=batch["target"]["near"][0],
-            far=batch["target"]["far"][0],
-            scales=scales,
-            focal_scale=args.focal_scale,
-            screen_filter=args.screen_filter,
-            lod=args.lod,
-            eps2d=args.eps2d,
-            return_renders=need_renders,
-        )
-        for s in scales:
-            per_scale_records[s].append(res[s])
-        if 1.0 in res:
-            per_scene_1x[scene] = {
-                "psnr": res[1.0].psnr,
-                "ssim": res[1.0].ssim,
-                "lpips": res[1.0].lpips,
-            }
+        renders_by_flt: Dict[str, Dict[float, Tensor]] = {}
+        last_res: Dict[str, Dict[float, ScaleMetrics]] = {}
 
-        if need_renders and renders is not None:
-            save_multiscale_grid(renders, batch["target"]["image"][0], Path(args.save_grid))
+        for flt in filters:
+            res, renders = evaluate_scene_multiscale(
+                gaussians=sg,
+                target_gt_1x=batch["target"]["image"][0],
+                extrinsics_c2w=batch["target"]["extrinsics"][0],
+                intrinsics_norm=batch["target"]["intrinsics"][0],
+                near=batch["target"]["near"][0],
+                far=batch["target"]["far"][0],
+                scales=scales,
+                focal_scale=args.focal_scale,
+                screen_filter=flt,
+                lod=args.lod,
+                real_hr_gt_by_scale=real_hr,
+                eps2d=args.eps2d,
+                return_renders=need_renders,
+            )
+            last_res[flt] = res
+            for s in scales:
+                per_filter_records[flt][s].append(res[s])
+            if 1.0 in res:
+                per_scene_1x[flt][scene] = {
+                    "psnr": res[1.0].psnr,
+                    "ssim": res[1.0].ssim,
+                    "lpips": res[1.0].lpips,
+                }
+            if need_renders and renders is not None:
+                renders_by_flt[flt] = renders
+
+        if need_renders:
+            if "dilation" in renders_by_flt and "mip" in renders_by_flt:
+                save_comparison_grid(
+                    renders_dilation=renders_by_flt["dilation"],
+                    renders_mip=renders_by_flt["mip"],
+                    gt_1x=batch["target"]["image"][0],
+                    save_path=Path(args.save_grid),
+                    real_hr_gt_by_scale=real_hr,
+                    title=f"{args.model} | {args.dataset} | scene={scene} ({args.num_context_views}v)",
+                )
+            else:
+                flt0 = filters[0]
+                save_multiscale_grid(renders_by_flt[flt0], batch["target"]["image"][0], Path(args.save_grid))
             saved_grid = True
 
         if (idx + 1) % 10 == 0 or idx == 0:
             s1 = 1.0 if 1.0 in scales else scales[0]
+            parts = []
+            for flt in filters:
+                r = last_res[flt][s1]
+                parts.append(f"{flt}:{r.psnr:.2f}dB/{r.lpips:.3f}")
             print(
                 f"[{idx + 1}] scene={scene} | {format_scale_label(s1)} "
-                f"PSNR={res[s1].psnr:.2f} SSIM={res[s1].ssim:.4f} LPIPS={res[s1].lpips:.4f} "
-                f"N={res[s1].gaussian_count:.0f} FPS={res[s1].render_fps:.1f}",
+                + " | ".join(parts)
+                + f" | N={last_res[filters[0]][s1].gaussian_count:.0f}",
                 flush=True,
             )
 
-    agg: Dict[float, Dict[str, float]] = {}
-    for s in scales:
-        recs = per_scale_records[s]
-        if not recs:
-            continue
-        agg[s] = {
-            "psnr": float(np.mean([r.psnr for r in recs])),
-            "ssim": float(np.mean([r.ssim for r in recs])),
-            "lpips": float(np.mean([r.lpips for r in recs])),
-            "gaussian_count": float(np.mean([r.gaussian_count for r in recs])),
-            "peak_vram_mb": float(np.max([r.peak_vram_mb for r in recs])),
-            "render_fps": float(np.mean([r.render_fps for r in recs])),
-            "gt_type": recs[0].gt_type,
+    def _agg_filter(flt: str) -> Dict[float, Dict[str, object]]:
+        agg: Dict[float, Dict[str, object]] = {}
+        for s in scales:
+            recs = per_filter_records[flt][s]
+            if not recs:
+                continue
+            row: Dict[str, object] = {
+                "psnr": float(np.mean([r.psnr for r in recs])),
+                "ssim": float(np.mean([r.ssim for r in recs])),
+                "lpips": float(np.mean([r.lpips for r in recs])),
+                "gaussian_count": float(np.mean([r.gaussian_count for r in recs])),
+                "peak_vram_mb": float(np.max([r.peak_vram_mb for r in recs])),
+                "render_fps": float(np.mean([r.render_fps for r in recs])),
+                "gt_type": recs[0].gt_type,
+            }
+            if recs[0].hrrc_psnr is not None:
+                row["hrrc_psnr"] = float(np.mean([r.hrrc_psnr for r in recs if r.hrrc_psnr is not None]))
+                row["hrrc_ssim"] = float(np.mean([r.hrrc_ssim for r in recs if r.hrrc_ssim is not None]))
+                row["hrrc_lpips"] = float(np.mean([r.hrrc_lpips for r in recs if r.hrrc_lpips is not None]))
+            agg[s] = row
+        return agg
+
+    by_filter_out = {}
+    for flt in filters:
+        agg = _agg_filter(flt)
+        md = format_markdown_table(agg)
+        print(f"\n=== {args.model} on {args.dataset} ({args.num_context_views}v) | screen_filter={flt} ===")
+        print(md + "\n", flush=True)
+        by_filter_out[flt] = {
+            "scales": {str(s): agg[s] for s in agg},
+            "per_scene_1x": per_scene_1x[flt],
+            "markdown_table": md,
         }
 
-    md_table = format_markdown_table(agg)
-    print("\n" + md_table + "\n")
-
-    payload = {
+    # Preserve backwards-compatible top-level keys when single filter requested
+    payload: Dict[str, object] = {
         "model": args.model,
+        "dataset": args.dataset,
         "checkpoint": str(ckpt_path),
         "screen_filter": args.screen_filter,
         "lod": args.lod,
@@ -940,10 +1316,14 @@ def run_volsplat_eval(args: argparse.Namespace) -> Dict[str, object]:
         "num_context_views": args.num_context_views,
         "num_scenes": len(scene_names),
         "scenes": scene_names,
-        "per_scene_1x": per_scene_1x,
-        "scales": {str(s): agg[s] for s in agg},
-        "markdown_table": md_table,
+        "results_by_filter": by_filter_out,
     }
+    if len(filters) == 1:
+        flt0 = filters[0]
+        payload["scales"] = by_filter_out[flt0]["scales"]
+        payload["per_scene_1x"] = by_filter_out[flt0]["per_scene_1x"]
+        payload["markdown_table"] = by_filter_out[flt0]["markdown_table"]
+
     if args.output_json:
         out_path = Path(args.output_json)
         out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -965,8 +1345,10 @@ def _move_to_cuda(obj):
 
 def build_argparser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Scale-Splat unified multi-scale evaluation harness.")
-    p.add_argument("--model", type=str, default="volsplat", choices=["volsplat"])
+    p.add_argument("--model", type=str, default="volsplat", choices=["volsplat", "depthsplat"])
+    p.add_argument("--dataset", type=str, default="re10k", choices=["re10k", "dl3dv"])
     p.add_argument("--volsplat_root", type=str, default="third_party/volsplat")
+    p.add_argument("--depthsplat_root", type=str, default="third_party/depthsplat")
     p.add_argument("--checkpoint", type=str, required=True)
     p.add_argument("--dataset_root", type=str, required=True)
     p.add_argument(
@@ -978,7 +1360,7 @@ def build_argparser() -> argparse.ArgumentParser:
     p.add_argument("--test_chunk_interval", type=int, default=10)
     p.add_argument("--scales", type=str, default="0.25,0.5,1,2,4")
     p.add_argument("--focal_scale", type=float, default=1.0)
-    p.add_argument("--screen_filter", type=str, default="dilation", choices=["dilation", "mip"])
+    p.add_argument("--screen_filter", type=str, default="dilation", choices=["dilation", "mip", "both"])
     p.add_argument(
         "--lod",
         type=str,
@@ -996,7 +1378,7 @@ def build_argparser() -> argparse.ArgumentParser:
 
 def main() -> None:
     args = build_argparser().parse_args()
-    run_volsplat_eval(args)
+    run_eval(args)
 
 
 if __name__ == "__main__":

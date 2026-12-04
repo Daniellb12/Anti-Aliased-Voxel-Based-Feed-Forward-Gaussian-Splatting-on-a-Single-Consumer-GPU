@@ -66,13 +66,28 @@ def _get_lpips_model(device_str: str) -> LPIPS:
 def compute_lpips(ground_truth: Tensor, predicted: Tensor) -> Tensor:
     """Compute per-image VGG LPIPS. Inputs: [B, C, H, W] in [0, 1].
 
-    Chunks along the batch dimension for high-resolution images (>256x256) so
-    4x zoom-in evaluation (1024x1024) never overflows 12 GB VRAM.
+    Chunks along the batch dimension for >256x256 and uses fp16 + 2x2 tiling
+    for ultra-high-res images (>2 MP, e.g. 2x Mip-NeRF 360 at ~2072x3200)
+    so 12 GB VRAM never triggers Windows WDDM paging.
     """
     gt = ground_truth.clamp(0.0, 1.0)
     pred = predicted.clamp(0.0, 1.0)
     model = _get_lpips_model(str(pred.device))
     b, _, h, w = pred.shape
+
+    if h * w > 1600 * 1200 and pred.is_cuda:
+        hm, wm = h // 2, w // 2
+        quads = [(0, hm, 0, wm), (0, hm, wm, w), (hm, h, 0, wm), (hm, h, wm, w)]
+        vals = []
+        with torch.amp.autocast("cuda", dtype=torch.float16):
+            for i in range(b):
+                q_vals = [
+                    model(gt[i : i + 1, :, r0:r1, c0:c1], pred[i : i + 1, :, r0:r1, c0:c1], normalize=True)[0, 0, 0, 0]
+                    for r0, r1, c0, c1 in quads
+                ]
+                vals.append(torch.stack(q_vals).mean().float().unsqueeze(0))
+        return torch.cat(vals, dim=0)
+
     if b > 1 and h * w > 256 * 256:
         vals = []
         for i in range(b):
