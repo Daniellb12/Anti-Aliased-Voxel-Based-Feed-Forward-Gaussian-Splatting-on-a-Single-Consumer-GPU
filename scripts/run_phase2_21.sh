@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-export PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True,max_split_size_mb:128"
+export PYTORCH_CUDA_ALLOC_CONF="max_split_size_mb:128,garbage_collection_threshold:0.75"
 export OMP_NUM_THREADS=8
 cd /mnt/c/Users/Daniel/740_Test_Piece/scale-splat
 PY=~/miniconda/envs/scale-splat/bin/python

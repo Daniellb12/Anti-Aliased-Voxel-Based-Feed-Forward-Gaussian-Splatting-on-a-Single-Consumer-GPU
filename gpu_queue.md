@@ -9,7 +9,7 @@ Rules:
 
 | Priority | Task | Config / Script | Est. Duration | Status | Notes |
 |---|---|---|---|---|---|
-| 1 | **2.1 VolSplat + 2D mip (Gate 1 row 2 decider)** | `configs/p2_1_mip2d.yaml` / `scripts/run_phase2_21.sh` | ~4.8 hr (30K steps) | **RUNNING** | Decides Gate 1 row 2; full 66,033-scene RE10K train split; single-scale 1x |
+| 1 | **2.1 VolSplat + 2D mip (Gate 1 row 2 decider)** | `configs/p2_1_mip2d.yaml` / `scripts/run_phase2_21.sh` | ~6.3 hr (30K steps @ 0.76 s/it) | **RUNNING** | Decides Gate 1 row 2; full 66,033-scene RE10K train split; single-scale 1x; step 500: 29.17 dB, 5.14/11.89 GB |
 | 2 | 2.2 VolSplat + 3D band-limit | `configs/p2_2_bandlimit3d.yaml` | ~5.0 hr (30K steps) | Queued | Single-scale 1x fine-tune, dilation renderer |
 | 3 | 2.3a VolSplat + both filters (no opbal) | `configs/p2_3a_both_no_obal.yaml` | ~5.0 hr (30K steps) | Queued | Single-scale 1x fine-tune |
 | 4 | 2.3b VolSplat + both filters (+ opbal) | `configs/p2_3b_both_obal.yaml` | ~5.0 hr (30K steps) | Queued | Single-scale 1x fine-tune; tests opacity clamp 0.6 + alpha norm |
