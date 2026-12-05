@@ -76,11 +76,18 @@ def render_mip2d_batched(
             shs = convert_dgr_sh_to_gsplat(shs)
 
         if background_color is None:
-            bg = torch.zeros((v, 3), dtype=means.dtype, device=device)
-        elif background_color.ndim == 1:
-            bg = background_color.to(device=device, dtype=means.dtype).unsqueeze(0).expand(v, 3)
+            bg = None
         else:
-            bg = background_color[bi].to(device=device, dtype=means.dtype)
+            bg_t = (
+                background_color.to(device=device, dtype=means.dtype).unsqueeze(0).expand(v, 3)
+                if background_color.ndim == 1
+                else background_color[bi].to(device=device, dtype=means.dtype)
+            )
+            # gsplat packed=True expects backgrounds=None for zero/black background (RE10K default)
+            bg = None if (packed and float(bg_t.abs().max().item()) == 0.0) else bg_t.contiguous()
+            use_packed = packed and (bg is None)
+        if background_color is None:
+            use_packed = packed
 
         near_plane = float(near[bi].min().item())
         far_plane = float(far[bi].max().item())
@@ -99,9 +106,9 @@ def render_mip2d_batched(
             far_plane=far_plane,
             eps2d=eps2d,
             sh_degree=sh_degree,
-            backgrounds=bg.contiguous(),
+            backgrounds=bg,
             rasterize_mode=rasterize_mode,
-            packed=packed,
+            packed=use_packed,
         )
         # [V, H, W, 3] -> [V, 3, H, W]
         out_batches.append(renders.permute(0, 3, 1, 2).contiguous())
