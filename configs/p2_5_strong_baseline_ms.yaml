@@ -1,0 +1,42 @@
+# Strong baseline (Gate 1 directive #4): flat VolSplat + both filters + multi-scale supervision (1/4x, 1/2x, 1x)
+run_name: p2_5_strong_baseline_ms
+description: "Strong baseline: flat VolSplat + both filters + multi-scale supervision (1/4x, 1/2x, 1x)"
+seed: 111123
+
+model:
+  volsplat_root: third_party/volsplat
+  pretrained_checkpoint: /mnt/c/Users/Daniel/740_Test_Piece/volsplat-re10k-256x256/volsplat-re10k-256x256.ckpt
+  renderer: mip2d
+  eps2d: 0.3
+  use_bandlimit3d: true
+  sigma_s: 0.2
+  opacity_balancing: false
+  opacity_cap: 0.6
+  tau_alpha_train: 0.1
+  tau_alpha_test: 0.001
+
+data:
+  dataset_root: /mnt/c/Users/Daniel/740_Test_Piece/re10k
+  image_size: 256
+  num_context_views: 3
+  num_target_views: 4
+  min_context_gap: 15
+  max_context_gap: 45
+  num_workers: 4
+  min_train_chunks: 1500
+
+training:
+  max_steps: 30000
+  lr: 1.0e-4
+  min_lr: 1.0e-5
+  warmup_steps: 1000
+  weight_decay: 0.01
+  grad_clip_norm: 0.5
+  lpips_weight: 0.05
+  lpips_views: 2
+  train_scales: [0.25, 0.5, 1.0]
+  use_recompute: true
+  log_every: 100
+  val_every: 5000
+  save_every: 5000
+  output_dir: outputs/p2_5_strong_baseline_ms

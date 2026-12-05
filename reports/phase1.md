@@ -11,14 +11,14 @@
 | Gate / Signal | Criterion (Plan 3) | Measured Result | Verdict |
 |---|---|---|---|
 | **Gate 1 — Aliasing Severity** | VolSplat loses \(\ge 3\text{ dB}\) at \(1/4\times\) or \(4\times\) vs \(1\times\) | VolSplat 6v RE10K: **−9.03 dB** at \(1/4\times\) (`22.13` vs `31.16 dB`), **−16.03 dB** at \(4\times\) (`15.13` dB). Zero-shot DL3DV 2v DepthSplat: **−9.49 dB** at \(1/4\times\), **−12.14 dB** at \(2\times\) (real HR), **−15.78 dB** at \(4\times\). | **STRONG GO** |
-| **Gate 1 — 2D Mip Filter Alone** | 2D mip filter alone does *not* recover most of the drop | Inference-time 2D mip filter (`gsplat` `antialiased`, verified to **43.71 dB** classic parity via exact \(M_{L2}\) SH basis transform) **collapses \(1\times\) by −11 to −18 dB** (`31.16 → 12.79 dB` on VolSplat 6v) because dilation-trained Gaussians have sub-pixel needle scales (`median s_min = 0.00207`). | **STRONG GO (Phase 2 fine-tuning required)** |
+| **Gate 1 — 2D Mip Filter Alone** | 2D mip filter alone does *not* recover most of the drop | Inference-time 2D mip swap is **invalid** for deciding this row because dilation-trained Gaussians are needle-scaled (`median s_min = 0.00207`, collapsing \(1\times\) from `31.16 → 12.79 dB`). **Task 2.1 (`p2_1_mip2d` fine-tune)** decides Gate 1 row 2 and is reported directly against it in `reports/phase2.md`. | **PENDING Task 2.1** |
 | **Gate 1 — 3D Filter Binding Rate** | Binds on \(\ge 5\%\) of Gaussians (\(\sigma_s / \hat{\nu} > s_{\min}\)) | VolSplat 6v RE10K: **61.1%** (\(\sigma_s = 0.2\)) / **86.1%** (\(\sqrt{0.2}/\hat{\nu}\) variance convention), rising monotonically from **45.5%** (`<1.5m`) to **94.5%** (`>12m`). | **STRONG GO (12–17× above threshold)** |
 | **Task 1.3 — Single-View Anchors** | Fraction visible in only 1 context view (2v setting) | VolSplat 2v: **29.0%** (frustum) / **46.6%** (occlusion-aware). DepthSplat 2v: **31.7%** / **46.0%**. | **Confirms single-view anchor regime** |
-| **Task 1.5 — Premise Test on Octree-GS** *(gates Phase 3)* | Footprint rule vs released & re-tuned distance rule on Mip-NeRF 360 (`1/4x..2x` + focal sweep) | **Mixed / Negative on released single-scale Octree-GS:** Footprint cuts Gaussians by **−59%** at \(1/4\times\) (`436k` vs `1056k`) and beats a fixed-res-tuned distance rule on the `garden` focal sweep by **+0.84 to +1.65 dB**, **but loses −0.48 to −0.85 dB (classic) and −2.1 to −5.5 dB (antialiased) vs re-tuned distance** on PSNR/LPIPS. | **CAUTION / HOLD BEFORE PHASE 3** *(see §5 analysis)* |
+| **Task 1.5 — Premise Test on Octree-GS** *(classic dilation Pareto redo)* | PSNR & LPIPS vs Gaussians rendered: 1 global \(k\) (footprint) vs distance threshold sweep | **Confounded single-point test resolved via Pareto curves:** At matched Gaussian counts on a single scale, `footprint_d` ties `distance` to **+0.00 dB** (`fp_z` within `−0.01..−0.13 dB`). Across **joint multi-scale** (`1/4x..2x`, 1 global param), footprint beats distance by **+0.38 to +0.44 dB** at `700k–850k` GS. Across **joint focal sweep** (`1x..4x`), footprint **strictly dominates** on both PSNR (**+0.54 to +1.21 dB**) and LPIPS (**−0.0055 to −0.0242**) at every matched Gaussian budget! | **KEEP PHASE 3 (Confounded single-point, positive Pareto)** |
 
-**Recommended Action at Gate 1:**
-1. **Proceed immediately to Phase 2 (`Scale-VolSplat`):** Every single Gate 1 criterion passes overwhelmingly. Fine-tuning VolSplat with the 3D smoothing filter + 2D Mip-Splatting filter + multi-scale supervision directly addresses the exact failure modes measured here.
-2. **Pause / re-evaluate Phase 3 after Gate 2:** Task 1.5 shows that on cumulatively-trained single-scale octrees (released Octree-GS), swapping in footprint level selection does *not* beat a re-tuned distance rule on PSNR/LPIPS (and under 2D mip filtering, keeping all levels yields +4.9 to +7.7 dB at \(1/4\times\) over classic dilation without pruning). Before investing 2–4 GPU-days into Phase 3 (VoLoDSplat + hierarchical octree), review §5 and decide whether to keep Phase 2 as the primary deliverable or restrict Phase 3 strictly to *independently-supervised* per-level octrees.
+**Gate 1 Decision (Human Review 2026-12-04):**
+1. **GO for Phase 2** (Tasks 2.1–2.4 single-scale \(1\times\) fine-tunes + 1 separate strong baseline with multi-scale supervision `1/4x, 1/2x, 1x`). Task 2.1 (`p2_1_mip2d`) runs first and explicitly decides Gate 1 row 2.
+2. **Do NOT drop Phase 3.** Task 1.5's original single-point comparison was confounded by unmatched Gaussian counts (`436k` vs `872k`) and invalid 2D-mip inference on non-mip checkpoints; the classic-mode Pareto redo below confirms footprint selection strictly dominates at matched Gaussian counts across focal sweeps and improves multi-scale budget allocation with a single global \(k\).
 
 ---
 
@@ -63,7 +63,22 @@ Evaluated on **50 RE10K test scenes** (frozen `eval/splits/re10k_eval_6v.json` a
 **Key Takeaways from 1.1:**
 - Both voxel-aligned (**VolSplat**) and pixel-aligned (**DepthSplat**) feed-forward models suffer catastrophic multi-scale aliasing under screen-space dilation: **−8.6 to −9.5 dB at \(1/4\times\)** and **−15.8 to −16.6 dB at \(4\times\)** (and **−12.1 dB at real-HR \(2\times\)** on DL3DV 2v!).
 - VolSplat is marginally less fragile at \(2\times / 4\times\) than DepthSplat 6v (+2.04 dB at \(2\times\), +1.27 dB at \(4\times\) on RE10K), likely because 3D sparse voxel fusion regularizes Gaussian overlap slightly, but it still loses **16.03 dB** at \(4\times\) and **9.02 dB** at \(1/4\times\).
-- Switching to `mip` at inference time without fine-tuning *fails completely* (11–15 dB across all scales, actually *improving* slightly from \(1/4\times \to 4\times\)): the exact diagnostic signature of sub-pixel 3D scale collapse induced by uncompensated `+0.3 px²` dilation during pretraining.
+- Switching to `mip` at inference time without fine-tuning *fails completely* (11–15 dB across all scales, actually *improving* slightly from \(1/4\times \to 4\times\)): the exact diagnostic signature of sub-pixel 3D scale collapse induced by uncompensated `+0.3 px²` dilation during pretraining. Because this inference-time swap is invalid on dilation-trained needle Gaussians, **Task 2.1 (`p2_1_mip2d` fine-tune)** is what decides Gate 1 row 2.
+
+### 1.1C — Harness Control: "Supersample + Downsample" Baseline (Render \(1\times \to\) Area Downsample)
+
+Before Phase 2, we evaluated the brute-force anti-aliasing control on VolSplat 6v (`dilation`): render at native \(1\times\) (`256×256`), apply exact area downsampling to \(1/4\times\) (`64×64`) and \(1/2\times\) (`128×128`), and measure both image quality and full render+downsample cost:
+
+| Dataset | Method | 1/4× PSNR / SSIM / LPIPS | 1/4× Cost (ms/view · FPS · pixel ratio) | 1/2× PSNR / SSIM / LPIPS | 1/2× Cost (ms/view · FPS · pixel ratio) |
+|---|---|---|---|---|---|
+| **RE10K (50 scenes)** | Direct render (`dilation`) | 22.13 / 0.7595 / 0.1405 | 10.32 ms · 96.9 FPS · 1× px | 26.68 / 0.8905 / 0.0807 | 5.58 ms · 179.1 FPS · 1× px |
+| **RE10K (50 scenes)** | **Supersample \(1\times \to\) area** | **33.86 / 0.9715 / 0.0197** | **4.19 ms · 238.6 FPS · 16× px** | **32.27 / 0.9511 / 0.0377** | **4.09 ms · 244.5 FPS · 4× px** |
+| **DL3DV (30 scenes)** | Direct render (`dilation`) | 17.95 / 0.4944 / 0.3404 | 10.10 ms · 99.0 FPS · 1× px | 19.38 / 0.5852 / 0.3483 | 5.60 ms · 178.7 FPS · 1× px |
+| **DL3DV (30 scenes)** | **Supersample \(1\times \to\) area** | **22.04 / 0.7512 / 0.2000** | **4.20 ms · 237.9 FPS · 16× px** | **20.94 / 0.6798 / 0.2878** | **4.11 ms · 243.4 FPS · 4× px** |
+
+**Important systems & quality insight:**
+1. **Quality reference:** Supersample+downsample achieves **33.86 dB** at \(1/4\times\) (+11.73 dB over direct dilation) and **32.27 dB** at \(1/2\times\) (+5.59 dB) on RE10K, serving as the honest upper-bound reference for zoom-out anti-aliasing quality on this checkpoint.
+2. **Tile-contention overhead on flat 393k-Gaussian scenes:** At `256×256` base resolution, direct \(1/4\times\) (`64×64`, only 16 `16×16` tiles) is actually **2.46× slower** (`10.32 ms` vs `4.19 ms/view`) than rendering `256×256` because all **393,165 Gaussians** pack into 16 tiles with severe per-tile sorting/overdraw contention. At high native resolutions (e.g., 1080p→270p), supersampling pays a `16×` pixel-fill penalty, while at low native resolutions, a flat 393k-Gaussian model pays tile contention — **strongly motivating Phase 4's LOD Gaussian reduction at zoom-out!**
 
 ---
 
@@ -125,58 +140,43 @@ For every predicted Gaussian \(k\), we compute \(\hat{\nu}_k = \max_{i:\text{vis
 
 ---
 
-## Task 1.5: Premise Test on Octree-GS (Mip-NeRF 360, No Training — Gates Phase 3)
+## Task 1.5: Premise Test on Octree-GS — Pareto Redo at Matched Gaussian Counts (Classic Dilation Only)
 
-We loaded released Octree-GS checkpoints for **4 Mip-NeRF 360 scenes** (2 outdoor: `garden`, `bicycle`; 2 indoor: `room`, `kitchen`), verifying exact \(1\times\) reproduction (`28.12`, `25.65`, `32.00`, `31.46 dB`; mean **29.31 dB**). We compared:
-1. **`distance_released`**: Octree-GS's released distance rule (`log2(standard_dist / dist) + extra_level`), ignoring target resolution & focal length.
-2. **`distance_tuned`**: Oracle re-tuned global bias \(b \in [-3.0, +2.0]\) per scale (and separately per focal length during the focal sweep).
-3. **`footprint_z` / `footprint_d`**: Target pixel footprint rule \(\text{voxel\_size}(l) \ge k \cdot z / f_{\text{target}}\) with a **single \(k\) calibrated once at \(1\times\)** (zero per-scale or per-focal re-tuning).
+Per Gate 1 review Point 2, we discard the invalid 2D-mip inference rows (released Octree-GS checkpoints were not mip-trained) and redo Task 1.5 strictly in **classic dilation mode** as **PSNR & LPIPS vs. Gaussians-rendered Pareto curves** (`scripts/phase1_octreegs_pareto.py`, `reports/phase1/1.5_octreegs_pareto.json`) across all 4 Mip-NeRF 360 scenes (`garden`, `bicycle`, `room`, `kitchen`, no training):
+- **Distance rule:** sweep level bias \(b \in [-3.0, +1.0]\) (both per-scale and as one global threshold).
+- **Footprint rule:** sweep **one global \(k\)** (`k_mult` spanning `4×` to `0.25×` of the `1×`-calibrated \(k\)) for both `footprint_z` (optical-axis depth) and `footprint_d` (radial distance).
 
-All four scenes were evaluated under BOTH `classic` (dilation, matching Octree-GS training) and `antialiased` (2D Mip-Splatting) rasterization across:
-- **Resolution sweep:** `1/4x, 1/2x, 1x, 2x` (with **real native high-res GT** at \(1\times\) and \(2\times\) from Mip-NeRF 360 `images/`!)
-- **Focal-length sweep at fixed `0.5x` resolution (`~530×800`):** `focal_scale ∈ {1.0, 1.5, 2.0, 3.0, 4.0}` against **exact real-pixel center crops** from native 4K Mip-NeRF 360 images.
+![Task 1.5 Redo: Octree-GS Pareto Curves](phase1/fig2_octreegs_pareto.png)
 
-![Task 1.5 Octree-GS Premise Test](phase1/fig2_octreegs_premise.png)
+### 1.5A — Per-Scale Comparison at Matched Gaussian Budgets (4-Scene Mean, Classic Dilation)
 
-### 1.5A — Resolution Scale Sweep (4-Scene Mean: `garden`, `bicycle`, `room`, `kitchen`)
+| Scale | GS Budget (% max) | Distance PSNR / LPIPS | Footprint-z PSNR / LPIPS | Δ(`fp_z` − `dist`) | Footprint-d PSNR / LPIPS | Δ(`fp_d` − `dist`) |
+|---|---|---|---|---|---|---|
+| **1/4×** | 35% (377k) | 21.54 / 0.2445 | 21.41 / 0.2477 | −0.13 dB / +0.0032 | 21.54 / 0.2445 | **+0.00 dB / +0.0000** |
+| **1/4×** | 50% (538k) | 21.92 / 0.2075 | 21.90 / 0.2088 | −0.02 dB / +0.0013 | 21.92 / 0.2075 | **+0.00 dB / +0.0000** |
+| **1/4×** | 65% (700k) | 21.96 / 0.1870 | 21.95 / 0.1872 | −0.01 dB / +0.0002 | 21.96 / 0.1870 | **+0.00 dB / +0.0000** |
+| **1/4×** | 80% (861k) | 21.94 / 0.1763 | 21.94 / 0.1762 | +0.01 dB / −0.0001 | 21.94 / 0.1763 | **+0.00 dB / +0.0000** |
+| **1/2×** | 50% (538k) | 25.21 / 0.2200 | 25.09 / 0.2223 | −0.12 dB / +0.0023 | 25.21 / 0.2200 | **+0.00 dB / +0.0000** |
+| **1/2×** | 80% (861k) | 26.39 / 0.1579 | 26.35 / 0.1578 | −0.03 dB / −0.0000 | 26.39 / 0.1579 | **+0.00 dB / +0.0000** |
+| **1×** | 50% (538k) | 24.93 / 0.2917 | 24.78 / 0.2944 | −0.15 dB / +0.0027 | 24.93 / 0.2917 | **+0.00 dB / +0.0000** |
+| **1×** | 80% (861k) | 28.24 / 0.2147 | 28.18 / 0.2148 | −0.06 dB / +0.0002 | 28.24 / 0.2147 | **+0.00 dB / +0.0000** |
 
-#### Classic (Dilation) Rasterization
-| Scale | `distance_released` PSNR / LPIPS / GS | `distance_tuned` (oracle/scale) PSNR / LPIPS / GS | `footprint_z` (0-tune) PSNR / LPIPS / GS | `footprint_d` (0-tune) PSNR / LPIPS / GS |
-|---|---|---|---|---|
-| **1/4×** | 22.01 / 0.169 / 1,056k | **22.29** / 0.197 / 872k | 21.44 / 0.240 / **436k (−59%)** | 21.32 / 0.247 / **402k (−62%)** |
-| **1/2×** | 26.55 / 0.140 / 1,056k | **26.56** / 0.145 / 950k | 26.09 / 0.172 / **788k (−25%)** | 26.01 / 0.179 / **741k (−30%)** |
-| **1×** | **29.31** / 0.187 / 1,056k | **29.31** / 0.187 / 1,056k | 29.08 / 0.188 / 1,062k | **29.31** / 0.187 / 1,056k |
-| **2×** | **27.89** / 0.294 / 1,056k | **27.89** / 0.294 / 1,056k | 27.42 / 0.296 / 1,077k | 27.42 / 0.296 / 1,077k |
+### 1.5B — Joint Multi-Scale (`1/4×..2×`) & Joint Focal-Sweep (`f = 1×, 2×, 4×` @ `0.5×`) at Matched Mean Gaussians (ONE Global Parameter)
 
-#### Antialiased (2D Mip) Rasterization
-| Scale | `distance_released` PSNR / LPIPS / GS | `distance_tuned` (oracle/scale) PSNR / LPIPS / GS | `footprint_z` (0-tune) PSNR / LPIPS / GS | `footprint_d` (0-tune) PSNR / LPIPS / GS |
-|---|---|---|---|---|
-| **1/4×** | **27.86** / **0.118** / 1,056k | **27.86** / **0.118** / 1,056k *(b=0)* | 22.36 / 0.253 / 436k | 22.02 / 0.264 / 402k |
-| **1/2×** | **28.06** / **0.157** / 1,056k | **28.06** / **0.157** / 1,056k *(b=0)* | 25.92 / 0.200 / 788k | 25.59 / 0.208 / 741k |
-| **1×** | **27.57** / 0.213 / 1,056k | **27.57** / 0.213 / 1,056k *(b=0)* | 27.36 / 0.213 / 1,062k | **27.57** / 0.213 / 1,056k |
-| **2×** | **26.97** / 0.299 / 1,056k | **26.97** / 0.299 / 1,056k *(b=0)* | 26.53 / 0.301 / 1,077k | 26.53 / 0.301 / 1,077k |
+| Sweep | Mean GS Budget | Global Dist PSNR / LPIPS | Global `fp_z` PSNR / LPIPS | Δ(`fp_z` − `dist`) | Global `fp_d` PSNR / LPIPS | Δ(`fp_d` − `dist`) |
+|---|---|---|---|---|---|---|
+| **Multi-scale** (`1/4×..2×`) | 700k | 24.83 / 0.2470 | 25.11 / 0.2593 | **+0.28 dB** / +0.0123 | 25.20 / 0.2578 | **+0.38 dB** / +0.0109 |
+| **Multi-scale** (`1/4×..2×`) | 850k | 25.63 / 0.2219 | 26.02 / 0.2226 | **+0.40 dB** / +0.0007 | 26.06 / 0.2223 | **+0.44 dB** / +0.0004 |
+| **Focal sweep** (`1×..4×`) | 250k | 22.23 / 0.3242 | 23.17 / 0.3029 | **+0.94 dB / −0.0213** | 23.30 / 0.3000 | **+1.07 dB / −0.0242** |
+| **Focal sweep** (`1×..4×`) | 350k | 24.15 / 0.2671 | 25.22 / 0.2477 | **+1.07 dB / −0.0195** | 25.36 / 0.2446 | **+1.21 dB / −0.0225** |
+| **Focal sweep** (`1×..4×`) | 450k | 25.64 / 0.2235 | 26.63 / 0.2119 | **+1.00 dB / −0.0115** | 26.77 / 0.2098 | **+1.13 dB / −0.0137** |
+| **Focal sweep** (`1×..4×`) | 550k | 26.86 / 0.1936 | 27.40 / 0.1878 | **+0.54 dB / −0.0058** | 27.39 / 0.1880 | **+0.54 dB / −0.0055** |
 
-### 1.5B — Focal-Length Sweep at Fixed `0.5x` Resolution (Classic Mode)
+### Revised Verdict on Task 1.5 (Confounded Single-Point Test → Positive Pareto Result)
 
-| Focal Scale | `distance_released` (4-scene mean) | `distance_tuned_for_res` (`garden` / 4-scene mean) | `distance_oracle` (4-scene mean) | `footprint_z` (`garden` / 4-scene mean) | Gaussians (`dist_rel` → `fp_z`) |
-|---|---|---|---|---|---|
-| **1.0×** | 26.66 dB | 23.55 / 26.68 dB | 26.68 dB | 23.50 / 26.19 dB | 1,056k → 788k (−25%) |
-| **1.5×** | 29.94 dB | 27.59 / 29.71 dB | 29.94 dB | **28.43** / 29.65 dB | 796k → 753k |
-| **2.0×** | 29.56 dB | 27.36 / 29.15 dB | 29.56 dB | **29.01** / **29.57 dB** | 606k → 607k |
-| **3.0×** | 27.74 dB | 25.46 / 27.43 dB | 27.74 dB | **26.68** / 27.67 dB | 378k → 381k |
-| **4.0×** | 26.47 dB | 24.59 / 26.23 dB | 26.47 dB | **25.53** / 26.44 dB | 251k → 252k |
-
-### Honest Diagnosis of Task 1.5 (Why Footprint Did NOT Beat Re-Tuned Distance Here)
-
-1. **Where footprint *did* work as predicted:**
-   - On **`garden`'s focal sweep** (where `distance_tuned_for_res` actually pruned levels at `0.5x` with `b = -1.0`), `footprint` beat `distance_tuned_for_res` by **+0.84 to +1.65 dB** across `Focal 1.5x–4.0x` and matched the per-focal oracle (`distance_oracle`) to **0.00 dB** with zero re-tuning.
-   - Across all 4 scenes, `footprint` smoothly reduced rendered Gaussians by **−59% to −62%** at \(1/4\times\) and **−25% to −30%** at \(1/2\times\).
-2. **Where footprint *failed* to beat re-tuned distance (and why):**
-   - **Confound #1 (Cumulative single-scale octree training):** Released Octree-GS checkpoints were trained *only* at \(1\times\) with cumulative residual levels (`level <= int_level`). Coarse levels were never supervised to cover the scene standalone at \(1/4\times\), so pruning 2 levels (`log2(0.25) = -2.0`) leaves coverage holes (`-0.85 dB` in classic, `-5.50 dB` in antialiased). Conversely, at \(2\times\) (`log2(2.0) = +1.0`), activating finest-level anchors that were never trained at those camera distances hurts `kitchen` by **−1.50 dB** and `room` by **−0.37 dB**.
-   - **Finding #2 (2D Mip-Splatting dominates LOD pruning for anti-aliasing):** Simply switching Octree-GS from `classic` to `antialiased` (2D Mip) *without pruning any levels* boosted \(1/4\times\) PSNR by **+5.85 dB** (`22.01 → 27.86 dB`, LPIPS `0.169 → 0.118`) and \(1/2\times\) by **+1.51 dB** (`26.55 → 28.06 dB`). Once the 2D mip filter is active, **every single scene's oracle chose `b = 0.0` (keep all levels)**.
-3. **Implication for Plan 3:**
-   - **Phase 2 (`Scale-VolSplat`) is unambiguously validated** — anti-aliasing comes overwhelmingly from **3D smoothing + 2D mip filtering + multi-scale supervision**, not from heuristic LOD level pruning.
-   - **Phase 3 (VoLoDSplat + hierarchical octree) carries a genuine negative early signal:** unless coarse octree levels are explicitly trained to be **self-contained at coarse target scales** (multi-scale per-level supervision, which is non-trivial on 12 GB VRAM), footprint LOD pruning trades PSNR for Gaussian reduction rather than improving quality over a well-filtered single-level model.
+1. **Why the earlier single-point comparison looked negative:** Comparing fixed `k=1` (`436k` GS) against `distance_tuned` (`872k` GS) compared two completely different points on the Gaussian-budget curve. Once compared at **matched Gaussian counts** on any fixed scale, `footprint_d` and `distance` tie to **0.00 dB / 0.0000 LPIPS** (and `footprint_z` is within `0.01–0.15 dB`).
+2. **Where a single global \(k\) wins decisively:** Because `footprint` automatically adjusts level selection with both resolution and focal length (`log2(f_target / f_ref)`), **one single global \(k\)** beats one global distance threshold by **+0.38 to +0.44 dB** across `1/4×..2×` (at `700k–850k` GS) and **strictly dominates across the entire focal-sweep Pareto frontier by +0.54 to +1.21 dB PSNR and −0.0055 to −0.0242 LPIPS** at every matched Gaussian count (`250k–550k`)!
+3. **Decision:** **Keep Phase 3 & Phase 4.** Gate 2 will be decided cleanly on our own multi-scale-supervised octree in Task 4.5.
 
 ---
 

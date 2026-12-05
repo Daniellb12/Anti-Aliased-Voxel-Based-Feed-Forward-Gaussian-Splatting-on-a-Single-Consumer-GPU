@@ -719,6 +719,86 @@ def evaluate_scene_multiscale(
     return results, renders_out
 
 
+@torch.no_grad()
+def evaluate_supersample_control(
+    gaussians: SceneGaussians,
+    target_gt_1x: Tensor,  # [V, 3, H, W] in [0, 1]
+    extrinsics_c2w: Tensor,  # [V, 4, 4]
+    intrinsics_norm: Tensor,  # [V, 3, 3]
+    near: Tensor,  # [V]
+    far: Tensor,  # [V]
+    zoom_out_scales: Sequence[float] = (0.25, 0.5),
+    focal_scale: float = 1.0,
+    screen_filter: ScreenFilterMode = "dilation",
+    lod: LodMode = "all",
+    eps2d: float = 0.3,
+) -> Dict[float, ScaleMetrics]:
+    """Harness control ("supersample + downsample"): render at 1x, area-downsample
+    to each zoom-out scale (1/4x, 1/2x), and score against zoom-out GT while timing
+    the full 1x render + downsample cost per scale.
+    """
+    base_hw = (int(target_gt_1x.shape[-2]), int(target_gt_1x.shape[-1]))
+    v = int(target_gt_1x.shape[0])
+    results: Dict[float, ScaleMetrics] = {}
+
+    if screen_filter == "mip" and (gaussians.scales is None or gaussians.rotations is None):
+        assert gaussians.covariances is not None
+        sc, qt = cov3d_to_scales_quats(gaussians.covariances)
+        gaussians = SceneGaussians(
+            means=gaussians.means,
+            opacities=gaussians.opacities,
+            harmonics=gaussians.harmonics,
+            covariances=gaussians.covariances,
+            scales=sc,
+            rotations=qt,
+            levels=gaussians.levels,
+            voxel_sizes=gaussians.voxel_sizes,
+        )
+
+    for s in zoom_out_scales:
+        assert s < 1.0, f"Supersample control applies to zoom-out scales (<1.0), got {s}"
+        target_hw = (max(1, int(round(base_hw[0] * s))), max(1, int(round(base_hw[1] * s))))
+
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+            torch.cuda.reset_peak_memory_stats()
+        t0 = time.perf_counter()
+        pred_1x, n_gauss = render_views(
+            gaussians=gaussians,
+            extrinsics_c2w=extrinsics_c2w,
+            intrinsics_norm=intrinsics_norm,
+            near=near,
+            far=far,
+            base_hw=base_hw,
+            scale=1.0,
+            focal_scale=focal_scale,
+            screen_filter=screen_filter,
+            lod=lod,
+            eps2d=eps2d,
+        )
+        pred_ds = make_zoom_out_gt(pred_1x.clamp(0.0, 1.0), target_hw)
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+            peak_vram_mb = torch.cuda.max_memory_allocated() / (1024.0 ** 2)
+        else:
+            peak_vram_mb = 0.0
+        dt = max(time.perf_counter() - t0, 1e-9)
+        fps = v / dt
+
+        gt_eval = make_zoom_out_gt(target_gt_1x, target_hw)
+        results[s] = ScaleMetrics(
+            scale=s,
+            psnr=float(compute_psnr(gt_eval, pred_ds).mean().item()),
+            ssim=float(compute_ssim(gt_eval, pred_ds).mean().item()),
+            lpips=float(compute_lpips(gt_eval, pred_ds).mean().item()),
+            gaussian_count=n_gauss,
+            peak_vram_mb=peak_vram_mb,
+            render_fps=fps,
+            gt_type="supersample_1x_area",
+        )
+    return results
+
+
 def save_multiscale_grid(
     renders_by_scale: Dict[float, Tensor],
     gt_1x: Tensor,
@@ -934,11 +1014,20 @@ def _load_volsplat_model_and_loader(
     model.load_state_dict(state_dict, strict=False)
     model = model.cuda().eval()
 
+    filter_spec = ckpt.get("filter_spec", None) if isinstance(ckpt, dict) else None
+    adapter = None
+    if filter_spec is not None:
+        from ssplat.filters.volsplat_adapter import Phase2FilterSpec, ScaleVolSplatAdapter
+
+        spec = Phase2FilterSpec.from_dict(filter_spec)
+        adapter = ScaleVolSplatAdapter(model, spec)
+        print(f"[Scale-VolSplat] Detected Phase 2 checkpoint filter_spec={spec.to_dict()}", flush=True)
+
     test_loader = None
     if build_loader:
         data_module = DataModule(cfg.dataset, cfg.data_loader, step_tracker, global_rank=0)
         test_loader = data_module.test_dataloader()
-    return model, test_loader, cfg
+    return model, test_loader, cfg, adapter
 
 
 def _load_depthsplat_model_and_loader(
@@ -1149,8 +1238,9 @@ def run_eval(args: argparse.Namespace) -> Dict[str, object]:
     )
 
     build_loader = args.dataset == "re10k"
+    adapter = None
     if args.model == "volsplat":
-        model, test_loader, _ = _load_volsplat_model_and_loader(
+        model, test_loader, _, adapter = _load_volsplat_model_and_loader(
             volsplat_root=Path(args.volsplat_root),
             checkpoint_path=ckpt_path,
             dataset_root=dataset_root,
@@ -1184,6 +1274,10 @@ def run_eval(args: argparse.Namespace) -> Dict[str, object]:
     per_filter_records: Dict[str, Dict[float, List[ScaleMetrics]]] = {
         flt: {s: [] for s in scales} for flt in filters
     }
+    zoom_out_scales = [s for s in scales if s < 1.0]
+    ss_records: Dict[str, Dict[float, List[ScaleMetrics]]] = {
+        flt: {s: [] for s in zoom_out_scales} for flt in filters
+    }
     per_scene_1x: Dict[str, Dict[str, Dict[str, float]]] = {flt: {} for flt in filters}
     scene_names: List[str] = []
     saved_grid = False
@@ -1197,17 +1291,30 @@ def run_eval(args: argparse.Namespace) -> Dict[str, object]:
         scene = batch["scene"][0]
         scene_names.append(scene)
 
-        enc_out = model.encoder(batch["context"], global_step=0, deterministic=False)
-        raw_g = enc_out["gaussians"] if isinstance(enc_out, dict) else enc_out
-        del enc_out
-        torch.cuda.empty_cache()
+        if adapter is not None:
+            g_out = adapter.encode_gaussians(batch["context"], global_step=0, deterministic=False, training=False)
+            sg = SceneGaussians(
+                means=g_out["means"][0],
+                covariances=g_out["covariances"][0],
+                scales=g_out["scales"][0],
+                rotations=g_out["rotations_wxyz"][0],
+                harmonics=g_out["harmonics"][0],
+                opacities=g_out["opacities"][0],
+            )
+            del g_out
+            torch.cuda.empty_cache()
+        else:
+            enc_out = model.encoder(batch["context"], global_step=0, deterministic=False)
+            raw_g = enc_out["gaussians"] if isinstance(enc_out, dict) else enc_out
+            del enc_out
+            torch.cuda.empty_cache()
 
-        sg = SceneGaussians(
-            means=raw_g.means[0],
-            covariances=raw_g.covariances[0],
-            harmonics=raw_g.harmonics[0],
-            opacities=raw_g.opacities[0],
-        )
+            sg = SceneGaussians(
+                means=raw_g.means[0],
+                covariances=raw_g.covariances[0],
+                harmonics=raw_g.harmonics[0],
+                opacities=raw_g.opacities[0],
+            )
 
         need_renders = bool(args.save_grid) and not saved_grid and (
             args.grid_scene is None or scene == args.grid_scene
@@ -1242,6 +1349,22 @@ def run_eval(args: argparse.Namespace) -> Dict[str, object]:
                 }
             if need_renders and renders is not None:
                 renders_by_flt[flt] = renders
+            if args.supersample_control and zoom_out_scales:
+                ss_res = evaluate_supersample_control(
+                    gaussians=sg,
+                    target_gt_1x=batch["target"]["image"][0],
+                    extrinsics_c2w=batch["target"]["extrinsics"][0],
+                    intrinsics_norm=batch["target"]["intrinsics"][0],
+                    near=batch["target"]["near"][0],
+                    far=batch["target"]["far"][0],
+                    zoom_out_scales=zoom_out_scales,
+                    focal_scale=args.focal_scale,
+                    screen_filter=flt,
+                    lod=args.lod,
+                    eps2d=args.eps2d,
+                )
+                for s in zoom_out_scales:
+                    ss_records[flt][s].append(ss_res[s])
 
         if need_renders:
             if "dilation" in renders_by_flt and "mip" in renders_by_flt:
@@ -1299,11 +1422,38 @@ def run_eval(args: argparse.Namespace) -> Dict[str, object]:
         md = format_markdown_table(agg)
         print(f"\n=== {args.model} on {args.dataset} ({args.num_context_views}v) | screen_filter={flt} ===")
         print(md + "\n", flush=True)
-        by_filter_out[flt] = {
+        entry: Dict[str, object] = {
             "scales": {str(s): agg[s] for s in agg},
             "per_scene_1x": per_scene_1x[flt],
             "markdown_table": md,
         }
+        if args.supersample_control and zoom_out_scales:
+            ss_agg: Dict[float, Dict[str, object]] = {}
+            for s in zoom_out_scales:
+                recs = ss_records[flt][s]
+                if not recs:
+                    continue
+                fps_mean = float(np.mean([r.render_fps for r in recs]))
+                direct_fps = float(agg[s]["render_fps"]) if s in agg else float("nan")
+                ss_agg[s] = {
+                    "psnr": float(np.mean([r.psnr for r in recs])),
+                    "ssim": float(np.mean([r.ssim for r in recs])),
+                    "lpips": float(np.mean([r.lpips for r in recs])),
+                    "gaussian_count": float(np.mean([r.gaussian_count for r in recs])),
+                    "peak_vram_mb": float(np.max([r.peak_vram_mb for r in recs])),
+                    "render_fps": fps_mean,
+                    "render_ms_per_view": 1000.0 / max(fps_mean, 1e-9),
+                    "direct_render_ms_per_view": 1000.0 / max(direct_fps, 1e-9),
+                    "slowdown_vs_direct": direct_fps / max(fps_mean, 1e-9),
+                    "pixel_ratio_vs_direct": float(round(1.0 / (s * s), 2)),
+                    "gt_type": recs[0].gt_type,
+                }
+            ss_md = format_markdown_table(ss_agg)
+            print(f"=== Supersample+Downsample Control (1x -> area) | {args.model} on {args.dataset} | filter={flt} ===")
+            print(ss_md + "\n", flush=True)
+            entry["supersample_control"] = {str(s): ss_agg[s] for s in ss_agg}
+            entry["supersample_control_markdown"] = ss_md
+        by_filter_out[flt] = entry
 
     # Preserve backwards-compatible top-level keys when single filter requested
     payload: Dict[str, object] = {
@@ -1373,6 +1523,11 @@ def build_argparser() -> argparse.ArgumentParser:
     p.add_argument("--output_json", type=str, default=None)
     p.add_argument("--save_grid", type=str, default=None)
     p.add_argument("--grid_scene", type=str, default=None)
+    p.add_argument(
+        "--supersample_control",
+        action="store_true",
+        help="Also evaluate supersample+downsample control (render 1x -> area-downsample to <1x) with render cost.",
+    )
     return p
 
 

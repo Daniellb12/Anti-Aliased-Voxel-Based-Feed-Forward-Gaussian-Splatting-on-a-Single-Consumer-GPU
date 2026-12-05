@@ -21,6 +21,7 @@ from eval.multiscale import (
     build_covariance_from_scales_quats,
     cov3d_to_scales_quats,
     evaluate_scene_multiscale,
+    evaluate_supersample_control,
     render_views,
     scale_intrinsics_and_size,
     select_lod_gaussians,
@@ -180,3 +181,24 @@ def test_constant_color_scene_identical_across_scales(screen_filter):
         assert max_err < 0.02, f"Scale {s} ({screen_filter}) max_err={max_err:.4f}"
         assert results[s].psnr > 40.0, f"Scale {s} ({screen_filter}) PSNR={results[s].psnr:.2f}"
         assert results[s].ssim > 0.99, f"Scale {s} ({screen_filter}) SSIM={results[s].ssim:.4f}"
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA required for rasterization tests")
+def test_supersample_downsample_control():
+    rgb = (0.35, 0.55, 0.75)
+    sg, ext, k_norm, near, far = _make_constant_color_wall(rgb=rgb, device="cuda")
+    gt_1x = torch.tensor(rgb, device="cuda").view(1, 3, 1, 1).expand(1, 3, 64, 64).clone()
+    ss = evaluate_supersample_control(
+        gaussians=sg,
+        target_gt_1x=gt_1x,
+        extrinsics_c2w=ext,
+        intrinsics_norm=k_norm,
+        near=near,
+        far=far,
+        zoom_out_scales=(0.25, 0.5),
+        screen_filter="dilation",
+    )
+    for s in (0.25, 0.5):
+        assert ss[s].psnr > 40.0
+        assert ss[s].render_fps > 0.0
+        assert ss[s].gt_type == "supersample_1x_area"
