@@ -54,7 +54,7 @@ def render_mip2d_batched(
     eps2d: float = 0.3,
     rasterize_mode: Literal["antialiased", "classic"] = "antialiased",
     sh_convention: Literal["dgr", "gsplat"] = "dgr",
-    packed: bool = False,
+    packed: bool = True,
 ) -> Tensor:
     """Differentiably render batched Gaussians to [B, V, 3, H, W] using gsplat 2D mip filter."""
     from gsplat import rasterization

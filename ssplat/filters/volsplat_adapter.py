@@ -90,6 +90,7 @@ def wrap_sparse_unet_checkpointing(sparse_unet: nn.Module) -> None:
 
         out_feats = grad_checkpoint(_fn, x.F, use_reentrant=False)
         ref = out_holder[0]
+        out_holder.clear()
         return ME.SparseTensor(
             features=out_feats,
             coordinate_map_key=ref.coordinate_map_key,

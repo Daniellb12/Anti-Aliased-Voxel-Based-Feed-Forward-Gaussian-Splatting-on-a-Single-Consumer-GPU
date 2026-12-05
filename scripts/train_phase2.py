@@ -474,6 +474,16 @@ def main() -> None:
         if math.isfinite(psnr_1x_val):
             window_psnr_1x.append(psnr_1x_val)
 
+        n_gs_step = int(g["means"].shape[1])
+        s_min_step = float(g["scales"].detach().min(dim=-1).values.median().item())
+        del g, total_loss, pred_s, gt_s, loss_mse, loss_lp, batch
+        # Prevent MinkowskiEngine variable-size sparse tensor fragmentation from triggering
+        # Windows WDDM shared-memory paging above ~9.5 GB on 12 GB RTX 3080 Ti.
+        if torch.cuda.memory_reserved() > 8.5 * (1024.0 ** 3):
+            import gc
+            gc.collect()
+            torch.cuda.empty_cache()
+
         if (step + 1) % log_every == 0 or step == start_step or (step + 1) == max_steps:
             dt_win = max(time.perf_counter() - t_window_start, 1e-6)
             sec_per_step = float(np.mean(step_times[-log_every:]))
@@ -491,8 +501,8 @@ def main() -> None:
                 "sec_per_step": round(sec_per_step, 3),
                 "peak_alloc_gb": round(peak_alloc_gb, 3),
                 "peak_reserved_gb": round(peak_res_gb, 3),
-                "n_gaussians": int(g["means"].shape[1]),
-                "s_min_med": round(float(g["scales"].min(dim=-1).values.median().item()), 6),
+                "n_gaussians": n_gs_step,
+                "s_min_med": round(s_min_step, 6),
             }
             log_file.write(json.dumps(rec) + "\n")
             log_file.flush()
