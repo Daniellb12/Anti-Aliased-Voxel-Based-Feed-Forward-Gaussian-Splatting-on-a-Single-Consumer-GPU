@@ -9,11 +9,11 @@ Rules:
 
 | Priority | Task | Config / Script | Est. Duration | Status | Notes |
 |---|---|---|---|---|---|
-| 1 | **2.1 VolSplat + 2D mip (5v, eps2d=0.1)** | `configs/p2_1_mip2d.yaml` / `scripts/run_phase2_suite.sh` | ~9.5 hr (30K steps) | **RUNNING** | Upgraded from 3v/eps0.3 -> 5v/eps0.1 (gr ckpt + dp cache flush); fixes 6v 1x density mismatch & matches AA-Splat `s=0.1` |
-| 2 | 2.2 VolSplat + 3D band-limit (5v) | `configs/p2_2_bandlimit3d.yaml` | ~9.5 hr (30K steps) | Queued (auto) | Single-scale 1x fine-tune, dilation renderer |
-| 3 | 2.3a VolSplat + both filters, no opbal (5v, eps2d=0.1) | `configs/p2_3a_both_no_obal.yaml` | ~9.5 hr (30K steps) | Queued (auto) | Single-scale 1x fine-tune |
-| 4 | 2.3b VolSplat + both filters + opbal (5v, eps2d=0.1) | `configs/p2_3b_both_obal.yaml` | ~9.5 hr (30K steps) | Queued (auto) | Single-scale 1x fine-tune; tests opacity clamp 0.6 + alpha norm |
-| 5 | Strong baseline: flat VolSplat + both filters + MS (5v, eps2d=0.1) | `configs/p2_5_strong_baseline_ms.yaml` | ~10.0 hr (30K steps) | Queued (auto) | Separate strong baseline (Gate 1 directive #4): multi-scale (1/4x, 1/2x, 1x) |
+| 1 | **2.1 VolSplat + 2D mip (4v, eps2d=0.1)** | `configs/p2_1_mip2d.yaml` / `scripts/run_phase2_suite.sh` | ~7.8 hr (30K steps) | **RUNNING** | 4v ctx (`min_gap=20, max_gap=50`) + `eps2d=0.1` + `gr_ckpt` + `dp_flush` (5v hit 12.58 GB WDDM paging on wide-baseline scenes; 4v stays cleanly under 11 GB) |
+| 2 | 2.2 VolSplat + 3D band-limit (4v) | `configs/p2_2_bandlimit3d.yaml` | ~7.8 hr (30K steps) | Queued (auto) | Single-scale 1x fine-tune, dilation renderer |
+| 3 | 2.3a VolSplat + both filters, no opbal (4v, eps2d=0.1) | `configs/p2_3a_both_no_obal.yaml` | ~7.8 hr (30K steps) | Queued (auto) | Single-scale 1x fine-tune |
+| 4 | 2.3b VolSplat + both filters + opbal (4v, eps2d=0.1) | `configs/p2_3b_both_obal.yaml` | ~7.8 hr (30K steps) | Queued (auto) | Single-scale 1x fine-tune; tests opacity clamp 0.6 + alpha norm |
+| 5 | Strong baseline: flat VolSplat + both filters + MS (4v, eps2d=0.1) | `configs/p2_5_strong_baseline_ms.yaml` | ~8.5 hr (30K steps) | Queued (auto) | Separate strong baseline (Gate 1 directive #4): multi-scale (1/4x, 1/2x, 1x) |
 
 ## Completed
 

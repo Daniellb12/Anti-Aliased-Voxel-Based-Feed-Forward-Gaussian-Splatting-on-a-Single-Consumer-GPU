@@ -10,7 +10,7 @@ run_one() {
   local CFG="$2"
   local FILTER="$3"
   echo "============================================================"
-  echo "=== Training ${NAME} (${CFG}) [5v ctx, eps2d=0.1] ==="
+  echo "=== Training ${NAME} (${CFG}) [4v ctx, eps2d=0.1] ==="
   echo "============================================================"
   PYTHONPATH=. $PY -u scripts/train_phase2.py --config "$CFG" --resume
   echo "=== Evaluating ${NAME} (filter=${FILTER}) ==="

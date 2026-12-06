@@ -18,7 +18,7 @@ model:
 data:
   dataset_root: /mnt/c/Users/Daniel/740_Test_Piece/re10k
   image_size: 256
-  num_context_views: 5
+  num_context_views: 4
   num_target_views: 4
   min_context_gap: 20
   max_context_gap: 50
