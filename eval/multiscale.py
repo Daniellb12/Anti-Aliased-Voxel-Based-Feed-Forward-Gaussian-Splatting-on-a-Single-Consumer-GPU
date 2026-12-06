@@ -1271,6 +1271,14 @@ def run_eval(args: argparse.Namespace) -> Dict[str, object]:
     else:
         raise ValueError(f"Unsupported dataset: {args.dataset}")
 
+    if args.eps2d is not None:
+        effective_eps2d = float(args.eps2d)
+    elif adapter is not None:
+        effective_eps2d = float(adapter.spec.eps2d)
+    else:
+        effective_eps2d = 0.3
+    print(f"[Eval] Using effective eps2d={effective_eps2d}", flush=True)
+
     per_filter_records: Dict[str, Dict[float, List[ScaleMetrics]]] = {
         flt: {s: [] for s in scales} for flt in filters
     }
@@ -1335,7 +1343,7 @@ def run_eval(args: argparse.Namespace) -> Dict[str, object]:
                 screen_filter=flt,
                 lod=args.lod,
                 real_hr_gt_by_scale=real_hr,
-                eps2d=args.eps2d,
+                eps2d=effective_eps2d,
                 return_renders=need_renders,
             )
             last_res[flt] = res
@@ -1361,7 +1369,7 @@ def run_eval(args: argparse.Namespace) -> Dict[str, object]:
                     focal_scale=args.focal_scale,
                     screen_filter=flt,
                     lod=args.lod,
-                    eps2d=args.eps2d,
+                    eps2d=effective_eps2d,
                 )
                 for s in zoom_out_scales:
                     ss_records[flt][s].append(ss_res[s])
@@ -1461,6 +1469,7 @@ def run_eval(args: argparse.Namespace) -> Dict[str, object]:
         "dataset": args.dataset,
         "checkpoint": str(ckpt_path),
         "screen_filter": args.screen_filter,
+        "eps2d": effective_eps2d,
         "lod": args.lod,
         "focal_scale": args.focal_scale,
         "num_context_views": args.num_context_views,
@@ -1517,7 +1526,7 @@ def build_argparser() -> argparse.ArgumentParser:
         default="all",
         choices=["all", "distance", "distance_tuned", "footprint"],
     )
-    p.add_argument("--eps2d", type=float, default=0.3)
+    p.add_argument("--eps2d", type=float, default=None, help="Override 2D filter variance (default: inherit from ckpt filter_spec or 0.3)")
     p.add_argument("--max_scenes", type=int, default=None)
     p.add_argument("--seed", type=int, default=111123)
     p.add_argument("--output_json", type=str, default=None)

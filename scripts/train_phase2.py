@@ -458,6 +458,8 @@ def main() -> None:
             optimizer.zero_grad(set_to_none=True)
             continue
 
+        if torch.cuda.memory_reserved() > 8.5 * (1024.0 ** 3):
+            torch.cuda.empty_cache()
         total_loss.backward()
         grad_norm = float(torch.nn.utils.clip_grad_norm_(trainable_params, grad_clip).item())
         if not math.isfinite(grad_norm):

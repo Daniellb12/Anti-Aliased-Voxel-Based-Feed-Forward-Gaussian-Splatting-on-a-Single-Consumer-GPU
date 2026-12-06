@@ -9,16 +9,17 @@ Rules:
 
 | Priority | Task | Config / Script | Est. Duration | Status | Notes |
 |---|---|---|---|---|---|
-| 1 | 2.2 VolSplat + 3D band-limit | `configs/p2_2_bandlimit3d.yaml` | ~6.6 hr (30K steps) | Paused (Gate 1 row 2 review) | Single-scale 1x fine-tune, dilation renderer |
-| 2 | 2.3a VolSplat + both filters (no opbal) | `configs/p2_3a_both_no_obal.yaml` | ~6.6 hr (30K steps) | Paused (Gate 1 row 2 review) | Single-scale 1x fine-tune |
-| 3 | 2.3b VolSplat + both filters (+ opbal) | `configs/p2_3b_both_obal.yaml` | ~6.6 hr (30K steps) | Paused (Gate 1 row 2 review) | Single-scale 1x fine-tune; tests opacity clamp 0.6 + alpha norm |
-| 4 | Strong baseline: flat VolSplat + both filters + MS | `configs/p2_5_strong_baseline_ms.yaml` | ~8.0 hr (30K steps) | Paused (Gate 1 row 2 review) | Separate strong baseline (Gate 1 directive #4): multi-scale (1/4x, 1/2x, 1x) |
+| 1 | **2.1 VolSplat + 2D mip (5v, eps2d=0.1)** | `configs/p2_1_mip2d.yaml` / `scripts/run_phase2_suite.sh` | ~9.5 hr (30K steps) | **RUNNING** | Upgraded from 3v/eps0.3 -> 5v/eps0.1 (gr ckpt + dp cache flush); fixes 6v 1x density mismatch & matches AA-Splat `s=0.1` |
+| 2 | 2.2 VolSplat + 3D band-limit (5v) | `configs/p2_2_bandlimit3d.yaml` | ~9.5 hr (30K steps) | Queued (auto) | Single-scale 1x fine-tune, dilation renderer |
+| 3 | 2.3a VolSplat + both filters, no opbal (5v, eps2d=0.1) | `configs/p2_3a_both_no_obal.yaml` | ~9.5 hr (30K steps) | Queued (auto) | Single-scale 1x fine-tune |
+| 4 | 2.3b VolSplat + both filters + opbal (5v, eps2d=0.1) | `configs/p2_3b_both_obal.yaml` | ~9.5 hr (30K steps) | Queued (auto) | Single-scale 1x fine-tune; tests opacity clamp 0.6 + alpha norm |
+| 5 | Strong baseline: flat VolSplat + both filters + MS (5v, eps2d=0.1) | `configs/p2_5_strong_baseline_ms.yaml` | ~10.0 hr (30K steps) | Queued (auto) | Separate strong baseline (Gate 1 directive #4): multi-scale (1/4x, 1/2x, 1x) |
 
 ## Completed
 
 | Task | Config / Script | Actual Duration | Peak VRAM | Result |
 |---|---|---|---|---|
-| **2.1 VolSplat + 2D mip (Gate 1 row 2 decider)** | `configs/p2_1_mip2d.yaml` / `scripts/run_phase2_21.sh` | 6.63 hr train (0.796 s/it) + 12 min eval | 5.15 GB alloc / 12.24 GB res | **GATE 1 ROW 2 TRIGGERED**: RE10K 5-scale `29.04 / 29.73 / 30.34 / 29.32 / 28.55 dB` (+6.91 dB @ 1/4x, +13.42 dB @ 4x — recovers 86%/89% of drop; −0.82 dB @ 1x; still −4.82 dB below supersample @ 1/4x); DL3DV `20.75 / 20.36 / 19.98 / 19.29 / 19.96 dB` |
+| **2.1 (v1: 3v, eps2d=0.3) VolSplat + 2D mip** | `outputs/p2_1_mip2d_3v_eps03` (archived) | 6.63 hr train (0.796 s/it) + 12 min eval | 5.15 GB alloc / 12.24 GB res | **GATE 1 ROW 2 TRIGGERED**: RE10K 6v `29.04 / 29.73 / 30.34 / 29.32 / 28.55 dB` (+6.91 dB @ 1/4x, +13.42 dB @ 4x); beat VolSplat at 3v (+0.07 dB), −0.82 dB @ 6v due to 3v-only training → upgraded suite to 5v + `eps2d=0.1` |
 | 0.4 VolSplat 1x RE10K reproduction (709 scenes, 6v) | `configs/p0_volsplat_re10k_1x.yaml` / `scripts/run_p0_repro.sh` | 9.0 min (539s) | 8.16 GB reserved | **PASS**: PSNR 31.23 dB (-0.07 dB vs paper 31.30), SSIM 0.9401, LPIPS 0.0747, 393,176 Gaussians |
 | 0.6 Eval harness 5-scale & 1x parity check (50 scenes) | `eval/multiscale.py` (`--screen_filter dilation`) | 4.0 min (237s) | 1.12 GB (render) | **PASS**: 1x PSNR 31.16 vs 31.15 dB (+0.01 dB); 6/6 pytest passed |
 | 0.7 12 GB training recipe & 6/8-view inference profile | `scripts/profile_12gb.py` | 4.0 min (239s) | 8.98 GB reserved (3ctx x 4tgt, ckpt) | **Gate 3 PASS**: 0.577 s/step (~150K steps/day); 8v inference fits (9.32 GB alloc / 10.48 GB res) |

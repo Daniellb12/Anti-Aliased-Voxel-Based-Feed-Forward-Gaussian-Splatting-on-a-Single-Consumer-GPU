@@ -148,19 +148,31 @@ def apply_12gb_freeze_and_bf16_2d(model: nn.Module) -> List[nn.Parameter]:
 
     orig_dp_fwd = model.encoder.depth_predictor.forward
     orig_fu_fwd = model.encoder.feature_upsampler.forward
+    orig_gr_fwd = model.encoder.gaussian_regressor.forward
 
     def dp_bf16(*args, **kwargs):
         with torch.no_grad(), torch.amp.autocast("cuda", dtype=torch.bfloat16):
             out = orig_dp_fwd(*args, **kwargs)
-        return _cast_fp32(out)
+        out = _cast_fp32(out)
+        # Reclaim fragmented temporary cost-volume cache from the frozen 2D encoder before 3D sparse U-Net.
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        return out
 
     def fu_bf16(*args, **kwargs):
         with torch.no_grad(), torch.amp.autocast("cuda", dtype=torch.bfloat16):
             out = orig_fu_fwd(*args, **kwargs)
         return _cast_fp32(out)
 
+    def gr_ckpt(x: Tensor) -> Tensor:
+        if torch.is_grad_enabled():
+            x_req = x.detach().requires_grad_(True)
+            return grad_checkpoint(orig_gr_fwd, x_req, use_reentrant=False)
+        return orig_gr_fwd(x)
+
     model.encoder.depth_predictor.forward = dp_bf16
     model.encoder.feature_upsampler.forward = fu_bf16
+    model.encoder.gaussian_regressor.forward = gr_ckpt
 
     return [p for p in model.parameters() if p.requires_grad]
 
