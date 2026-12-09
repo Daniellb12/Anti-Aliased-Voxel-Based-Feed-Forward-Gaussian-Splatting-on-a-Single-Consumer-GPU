@@ -9,17 +9,18 @@ Rules:
 
 | Priority | Task | Config / Script | Est. Duration | Status | Notes |
 |---|---|---|---|---|---|
-| 1 | **2.1 VolSplat + 2D mip (4v, eps2d=0.1)** | `configs/p2_1_mip2d.yaml` / `scripts/run_phase2_suite.sh` | ~7.8 hr (30K steps) | **RUNNING** | 4v ctx (`min_gap=20, max_gap=50`) + `eps2d=0.1` + `gr_ckpt` + `dp_flush` (5v hit 12.58 GB WDDM paging on wide-baseline scenes; 4v stays cleanly under 11 GB) |
-| 2 | 2.2 VolSplat + 3D band-limit (4v) | `configs/p2_2_bandlimit3d.yaml` | ~7.8 hr (30K steps) | Queued (auto) | Single-scale 1x fine-tune, dilation renderer |
-| 3 | 2.3a VolSplat + both filters, no opbal (4v, eps2d=0.1) | `configs/p2_3a_both_no_obal.yaml` | ~7.8 hr (30K steps) | Queued (auto) | Single-scale 1x fine-tune |
-| 4 | 2.3b VolSplat + both filters + opbal (4v, eps2d=0.1) | `configs/p2_3b_both_obal.yaml` | ~7.8 hr (30K steps) | Queued (auto) | Single-scale 1x fine-tune; tests opacity clamp 0.6 + alpha norm |
-| 5 | Strong baseline: flat VolSplat + both filters + MS (4v, eps2d=0.1) | `configs/p2_5_strong_baseline_ms.yaml` | ~8.5 hr (30K steps) | Queued (auto) | Separate strong baseline (Gate 1 directive #4): multi-scale (1/4x, 1/2x, 1x) |
+| 1 | **Phase 3: Nyquist-bounded 3-level octree** | `configs/p3_*` (TBD) | — | Ready for Gate / Start | Initialize from `outputs/p2_3a_both_no_obal/ckpt_step_030000.pt` (best single-scale Phase 2 model) |
 
 ## Completed
 
 | Task | Config / Script | Actual Duration | Peak VRAM | Result |
 |---|---|---|---|---|
-| **2.1 (v1: 3v, eps2d=0.3) VolSplat + 2D mip** | `outputs/p2_1_mip2d_3v_eps03` (archived) | 6.63 hr train (0.796 s/it) + 12 min eval | 5.15 GB alloc / 12.24 GB res | **GATE 1 ROW 2 TRIGGERED**: RE10K 6v `29.04 / 29.73 / 30.34 / 29.32 / 28.55 dB` (+6.91 dB @ 1/4x, +13.42 dB @ 4x); beat VolSplat at 3v (+0.07 dB), −0.82 dB @ 6v due to 3v-only training → upgraded suite to 5v + `eps2d=0.1` |
+| **2.5 Strong Baseline: flat VolSplat + both filters + MS (`1/4x, 1/2x, 1x`)** | `configs/p2_5_strong_baseline_ms.yaml` | 17.11 hr (2.053 s/it) + 12 min eval | 6.46 GB alloc / 13.66 GB res | **STRONG BASELINE**: RE10K 6v `31.19 / 31.06 / 30.31 / 29.94 / 29.79 dB` (LPIPS `0.0262` @ 1/4x); DL3DV `21.66 / 20.85 / 20.27 / 19.49 / 20.27 dB`; 0 NaNs; still 393k GS & 156 FPS @ 1/4x |
+| **2.3b VolSplat + both filters + opbal (`4v, eps2d=0.1`)** | `configs/p2_3b_both_obal.yaml` | 11.97 hr (1.436 s/it) + 12 min eval | 6.46 GB alloc / 13.73 GB res | **OPBAL HURTS PSNR**: RE10K 6v `30.37 / 30.60 / 30.20 / 30.09 / 30.04 dB` (best 4x LPIPS `0.1508`); DL3DV `21.46 / 20.63 / 20.05 / 19.33 / 20.10 dB`; confirms voxel lattice removes need for opbal |
+| **2.3a VolSplat + both filters, no opbal (`4v, eps2d=0.1`)** | `configs/p2_3a_both_no_obal.yaml` | 11.25 hr (1.350 s/it) + 12 min eval | 6.46 GB alloc / 13.67 GB res | **BEST 1x MODEL (Phase 3 init)**: RE10K 6v `30.64 / 30.90 / 30.41 / 30.12 / 30.00 dB` (164 FPS @ 1/4x, 684 FPS @ 1x); DL3DV `21.55 / 20.80 / 20.25 / 19.48 / 20.27 dB`; removes 4x edge pinholes |
+| **2.2 VolSplat + 3D band-limit + dilation (`4v`)** | `configs/p2_2_bandlimit3d.yaml` | 13.84 hr (1.661 s/it) + 12 min eval | 6.44 GB alloc / 13.64 GB res | **3D ALONE DOES NOT FIX ZOOM-OUT**: RE10K 6v `21.96 / 26.03 / 30.30 / 23.98 / 18.33 dB` (+3.20 dB @ 4x, −0.17 dB @ 1/4x); DL3DV `18.16 / 19.58 / 20.24 / 18.48 / 17.45 dB` |
+| **2.1 VolSplat + 2D mip (`4v, eps2d=0.1`)** | `configs/p2_1_mip2d.yaml` | 11.00 hr (1.320 s/it) + 12 min eval | 6.46 GB alloc / 13.68 GB res | **GATE 1 ROW 2 CONFIRMED**: RE10K 6v `30.45 / 30.78 / 30.37 / 30.18 / 30.09 dB` (+8.32 dB @ 1/4x, +14.96 dB @ 4x — recovers 92–93% of drop); DL3DV `21.53 / 20.76 / 20.20 / 19.44 / 20.23 dB` |
+| **2.1 (v1: 3v, eps2d=0.3) VolSplat + 2D mip** | `outputs/p2_1_mip2d_3v_eps03` (archived) | 6.63 hr train (0.796 s/it) + 12 min eval | 5.15 GB alloc / 12.24 GB res | **ARCHIVED**: RE10K 6v `29.04 / 29.73 / 30.34 / 29.32 / 28.55 dB`; beat VolSplat at 3v (+0.07 dB), superseded by 4v + `eps2d=0.1` suite |
 | 0.4 VolSplat 1x RE10K reproduction (709 scenes, 6v) | `configs/p0_volsplat_re10k_1x.yaml` / `scripts/run_p0_repro.sh` | 9.0 min (539s) | 8.16 GB reserved | **PASS**: PSNR 31.23 dB (-0.07 dB vs paper 31.30), SSIM 0.9401, LPIPS 0.0747, 393,176 Gaussians |
 | 0.6 Eval harness 5-scale & 1x parity check (50 scenes) | `eval/multiscale.py` (`--screen_filter dilation`) | 4.0 min (237s) | 1.12 GB (render) | **PASS**: 1x PSNR 31.16 vs 31.15 dB (+0.01 dB); 6/6 pytest passed |
 | 0.7 12 GB training recipe & 6/8-view inference profile | `scripts/profile_12gb.py` | 4.0 min (239s) | 8.98 GB reserved (3ctx x 4tgt, ckpt) | **Gate 3 PASS**: 0.577 s/step (~150K steps/day); 8v inference fits (9.32 GB alloc / 10.48 GB res) |
