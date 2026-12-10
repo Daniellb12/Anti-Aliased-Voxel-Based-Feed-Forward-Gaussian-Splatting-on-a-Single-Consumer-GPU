@@ -190,3 +190,36 @@ def test_mip2d_forward_and_backward_cuda():
         assert t.grad is not None, f"Missing grad for {name}"
         assert torch.isfinite(t.grad).all(), f"Non-finite grad for {name}"
         assert t.grad.abs().sum().item() > 0.0, f"Zero grad for {name}"
+
+
+def test_freeze_bn_running_stats_keeps_affine_trainable():
+    from ssplat.filters.volsplat_adapter import freeze_bn_running_stats
+
+    net = torch.nn.Sequential(
+        torch.nn.Conv2d(3, 8, 3, padding=1),
+        torch.nn.BatchNorm2d(8),
+        torch.nn.ReLU(),
+    )
+    net.train()
+    bn = net[1]
+    bn.running_mean.fill_(1.5)
+    bn.running_var.fill_(2.5)
+    mean_before = bn.running_mean.clone()
+    var_before = bn.running_var.clone()
+
+    n_frozen = freeze_bn_running_stats(net)
+    assert n_frozen == 1
+    assert not bn.training
+    assert net[0].training
+
+    x = torch.randn(2, 3, 16, 16) * 10.0 + 5.0
+    out = net(x)
+    out.pow(2).mean().backward()
+
+    # Running stats must NOT change
+    assert torch.equal(bn.running_mean, mean_before)
+    assert torch.equal(bn.running_var, var_before)
+    # Affine parameters must still receive gradients
+    assert bn.weight.grad is not None and bn.weight.grad.abs().sum().item() > 0
+    assert bn.bias.grad is not None and bn.bias.grad.abs().sum().item() > 0
+

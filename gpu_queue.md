@@ -9,12 +9,16 @@ Rules:
 
 | Priority | Task | Config / Script | Est. Duration | Status | Notes |
 |---|---|---|---|---|---|
-| 1 | **Phase 3: Nyquist-bounded 3-level octree** | `configs/p3_*` (TBD) | — | Ready for Gate / Start | Initialize from `outputs/p2_3a_both_no_obal/ckpt_step_030000.pt` (best single-scale Phase 2 model) |
+| 1 | **Phase 3 (revised #4–#6): Nyquist-bounded 3-level octree (`4x, 2x, 1x` voxel sizes — confirmed NO finer level)** | `configs/p3_*` | — | **Ready to Start** | Control #2 proved ZERO zoom-in headroom on DL3DV real 2x (`0.00 / -0.02 dB` vs `1x+bicubic`, worse LPIPS `+0.022`); init from `p2_3a_both_no_obal/ckpt_step_030000_bn6v.pt`; cap total GS `~VolSplat`, peak alloc `<= 7 GB`; fold Task 4.3 standalone per-level downsampled losses into 3.4 |
+| 2 | **Task 6.6 (required, right after Phase 3): VoLoDSplat + mip2d + 3D filters** | `configs/p6_6_volodsplat_*` | — | Queued | Init from VolSplat (`99.24%` transfer from Task 0.8), same 12 GB recipe, 30K steps + run Task 4.5 selection-rule comparison on it |
+| 3 | **Phase 4 (#7) & Phase 5 (#8)** | — | — | Queued | Phase 4 target: match supersample+downsample quality at `1/4x` (`33.03 dB` official RE10K / `22.09 dB` DL3DV) with far fewer GS & higher FPS; Phase 5 refiner must beat `p2_5` |
 
 ## Completed
 
 | Task | Config / Script | Actual Duration | Peak VRAM | Result |
 |---|---|---|---|---|
+| **Pre-P3 #3: Full official RE10K test index (709 scenes, exact match to VoLoDSplat `evaluation.sh`)** | `scripts/run_official_re10k_eval.sh` | ~2.1 hr | 1.4 GB eval | **DONE (709 scenes, 0 NaNs)**: VolSplat `21.70 / 26.46 / 31.24 / 20.66 / 14.74` (SS `34.04 / 32.42`); `p2_3a_bn6v` `30.67 / 31.10 / 30.61 / 30.28 / 30.13` (SS `33.03 / 31.66`); `p2_5_bn6v` `31.23 / 31.26 / 30.49 / 30.08 / 29.90` (SS `32.84 / 31.52`) |
+| **Pre-P3 #1 & #2: BN 6v recalibration (all 5 Phase 2 ckpts) + controls + large-output FPS** | `scripts/run_pre_phase3_checks.sh` | ~28 min | 0.59 GB recal / 1.4 GB eval | **DONE**: Frozen BN stats in `volsplat_adapter.py` (`16/16` tests); `bn6v` improved all 5 ckpts `+0.04..+0.05 dB` on DL3DV (`p2_3a: 20.29`, `p2_5: 20.33`); **Control #2 (DL3DV real 2x)**: `1x+bicubic` ties/beats direct 2x (`19.50` vs `19.50 dB`, LPIPS `0.4637` vs `0.4854`) → **NO finer octree level needed**; **Large-output FPS**: `1080p->270p` 4x SS is `2.45x` slower (`340` vs `837 FPS`), `1080p` = `353 FPS`, `1440p` = `254 FPS` |
 | **2.5 Strong Baseline: flat VolSplat + both filters + MS (`1/4x, 1/2x, 1x`)** | `configs/p2_5_strong_baseline_ms.yaml` | 17.11 hr (2.053 s/it) + 12 min eval | 6.46 GB alloc / 13.66 GB res | **STRONG BASELINE**: RE10K 6v `31.19 / 31.06 / 30.31 / 29.94 / 29.79 dB` (LPIPS `0.0262` @ 1/4x); DL3DV `21.66 / 20.85 / 20.27 / 19.49 / 20.27 dB`; 0 NaNs; still 393k GS & 156 FPS @ 1/4x |
 | **2.3b VolSplat + both filters + opbal (`4v, eps2d=0.1`)** | `configs/p2_3b_both_obal.yaml` | 11.97 hr (1.436 s/it) + 12 min eval | 6.46 GB alloc / 13.73 GB res | **OPBAL HURTS PSNR**: RE10K 6v `30.37 / 30.60 / 30.20 / 30.09 / 30.04 dB` (best 4x LPIPS `0.1508`); DL3DV `21.46 / 20.63 / 20.05 / 19.33 / 20.10 dB`; confirms voxel lattice removes need for opbal |
 | **2.3a VolSplat + both filters, no opbal (`4v, eps2d=0.1`)** | `configs/p2_3a_both_no_obal.yaml` | 11.25 hr (1.350 s/it) + 12 min eval | 6.46 GB alloc / 13.67 GB res | **BEST 1x MODEL (Phase 3 init)**: RE10K 6v `30.64 / 30.90 / 30.41 / 30.12 / 30.00 dB` (164 FPS @ 1/4x, 684 FPS @ 1x); DL3DV `21.55 / 20.80 / 20.25 / 19.48 / 20.27 dB`; removes 4x edge pinholes |

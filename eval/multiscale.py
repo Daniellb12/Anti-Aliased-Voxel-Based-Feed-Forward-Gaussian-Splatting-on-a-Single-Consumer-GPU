@@ -799,6 +799,94 @@ def evaluate_supersample_control(
     return results
 
 
+@torch.no_grad()
+def evaluate_upsample_control(
+    gaussians: SceneGaussians,
+    target_gt_1x: Tensor,  # [V, 3, H, W] in [0, 1]
+    extrinsics_c2w: Tensor,  # [V, 4, 4]
+    intrinsics_norm: Tensor,  # [V, 3, 3]
+    near: Tensor,  # [V]
+    far: Tensor,  # [V]
+    zoom_in_scales: Sequence[float] = (2.0,),
+    real_hr_gt_by_scale: Optional[Dict[float, Tensor]] = None,
+    focal_scale: float = 1.0,
+    screen_filter: ScreenFilterMode = "dilation",
+    lod: LodMode = "all",
+    eps2d: float = 0.3,
+) -> Dict[float, ScaleMetrics]:
+    """Harness control ("1x render + bicubic upsample"): render at 1x, bicubic-upsample
+    to each zoom-in scale (e.g. 2x on DL3DV real HR), and score against real HR GT (or HRRC).
+    """
+    base_hw = (int(target_gt_1x.shape[-2]), int(target_gt_1x.shape[-1]))
+    v = int(target_gt_1x.shape[0])
+    results: Dict[float, ScaleMetrics] = {}
+
+    if screen_filter == "mip" and (gaussians.scales is None or gaussians.rotations is None):
+        assert gaussians.covariances is not None
+        sc, qt = cov3d_to_scales_quats(gaussians.covariances)
+        gaussians = SceneGaussians(
+            means=gaussians.means,
+            opacities=gaussians.opacities,
+            harmonics=gaussians.harmonics,
+            covariances=gaussians.covariances,
+            scales=sc,
+            rotations=qt,
+            levels=gaussians.levels,
+            voxel_sizes=gaussians.voxel_sizes,
+        )
+
+    for s in zoom_in_scales:
+        assert s > 1.0, f"Upsample control applies to zoom-in scales (>1.0), got {s}"
+        target_hw = (max(1, int(round(base_hw[0] * s))), max(1, int(round(base_hw[1] * s))))
+
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+            torch.cuda.reset_peak_memory_stats()
+        t0 = time.perf_counter()
+        pred_1x, n_gauss = render_views(
+            gaussians=gaussians,
+            extrinsics_c2w=extrinsics_c2w,
+            intrinsics_norm=intrinsics_norm,
+            near=near,
+            far=far,
+            base_hw=base_hw,
+            scale=1.0,
+            focal_scale=focal_scale,
+            screen_filter=screen_filter,
+            lod=lod,
+            eps2d=eps2d,
+        )
+        pred_up = F.interpolate(
+            pred_1x.clamp(0.0, 1.0), size=target_hw, mode="bicubic", align_corners=False
+        ).clamp(0.0, 1.0)
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+            peak_vram_mb = torch.cuda.max_memory_allocated() / (1024.0 ** 2)
+        else:
+            peak_vram_mb = 0.0
+        dt = max(time.perf_counter() - t0, 1e-9)
+        fps = v / dt
+
+        if real_hr_gt_by_scale is not None and s in real_hr_gt_by_scale:
+            gt_eval = real_hr_gt_by_scale[s].to(pred_up.device)
+            gt_type = "upsample_1x_bicubic_vs_real_hr"
+        else:
+            gt_eval = make_hrrc_gt(target_gt_1x, target_hw)
+            gt_type = "upsample_1x_bicubic_vs_hrrc"
+
+        results[s] = ScaleMetrics(
+            scale=s,
+            psnr=float(compute_psnr(gt_eval, pred_up).mean().item()),
+            ssim=float(compute_ssim(gt_eval, pred_up).mean().item()),
+            lpips=float(compute_lpips(gt_eval, pred_up).mean().item()),
+            gaussian_count=n_gauss,
+            peak_vram_mb=peak_vram_mb,
+            render_fps=fps,
+            gt_type=gt_type,
+        )
+    return results
+
+
 def save_multiscale_grid(
     renders_by_scale: Dict[float, Tensor],
     gt_1x: Tensor,
@@ -972,7 +1060,7 @@ def _load_volsplat_model_and_loader(
     overrides = [
         "+experiment=re10k",
         "data_loader.train.batch_size=1",
-        "data_loader.test.num_workers=2",
+        "data_loader.test.num_workers=0",
         f"dataset.roots=[{dataset_root.resolve().as_posix()}]",
         f"dataset.test_chunk_interval={test_chunk_interval}",
         "dataset/view_sampler=evaluation",
@@ -1064,7 +1152,7 @@ def _load_depthsplat_model_and_loader(
     overrides = [
         "+experiment=re10k",
         "data_loader.train.batch_size=1",
-        "data_loader.test.num_workers=2",
+        "data_loader.test.num_workers=0",
         f"dataset.roots=[{dataset_root.resolve().as_posix()}]",
         f"dataset.test_chunk_interval={test_chunk_interval}",
         "dataset/view_sampler=evaluation",
@@ -1283,8 +1371,12 @@ def run_eval(args: argparse.Namespace) -> Dict[str, object]:
         flt: {s: [] for s in scales} for flt in filters
     }
     zoom_out_scales = [s for s in scales if s < 1.0]
+    zoom_in_scales = [s for s in scales if s > 1.0]
     ss_records: Dict[str, Dict[float, List[ScaleMetrics]]] = {
         flt: {s: [] for s in zoom_out_scales} for flt in filters
+    }
+    up_records: Dict[str, Dict[float, List[ScaleMetrics]]] = {
+        flt: {s: [] for s in zoom_in_scales} for flt in filters
     }
     per_scene_1x: Dict[str, Dict[str, Dict[str, float]]] = {flt: {} for flt in filters}
     scene_names: List[str] = []
@@ -1373,6 +1465,23 @@ def run_eval(args: argparse.Namespace) -> Dict[str, object]:
                 )
                 for s in zoom_out_scales:
                     ss_records[flt][s].append(ss_res[s])
+            if args.upsample_control and zoom_in_scales:
+                up_res = evaluate_upsample_control(
+                    gaussians=sg,
+                    target_gt_1x=batch["target"]["image"][0],
+                    extrinsics_c2w=batch["target"]["extrinsics"][0],
+                    intrinsics_norm=batch["target"]["intrinsics"][0],
+                    near=batch["target"]["near"][0],
+                    far=batch["target"]["far"][0],
+                    zoom_in_scales=zoom_in_scales,
+                    real_hr_gt_by_scale=real_hr,
+                    focal_scale=args.focal_scale,
+                    screen_filter=flt,
+                    lod=args.lod,
+                    eps2d=effective_eps2d,
+                )
+                for s in zoom_in_scales:
+                    up_records[flt][s].append(up_res[s])
 
         if need_renders:
             if "dilation" in renders_by_flt and "mip" in renders_by_flt:
@@ -1461,6 +1570,30 @@ def run_eval(args: argparse.Namespace) -> Dict[str, object]:
             print(ss_md + "\n", flush=True)
             entry["supersample_control"] = {str(s): ss_agg[s] for s in ss_agg}
             entry["supersample_control_markdown"] = ss_md
+        if args.upsample_control and zoom_in_scales:
+            up_agg: Dict[float, Dict[str, object]] = {}
+            for s in zoom_in_scales:
+                recs = up_records[flt][s]
+                if not recs:
+                    continue
+                fps_mean = float(np.mean([r.render_fps for r in recs]))
+                direct_fps = float(agg[s]["render_fps"]) if s in agg else float("nan")
+                up_agg[s] = {
+                    "psnr": float(np.mean([r.psnr for r in recs])),
+                    "ssim": float(np.mean([r.ssim for r in recs])),
+                    "lpips": float(np.mean([r.lpips for r in recs])),
+                    "gaussian_count": float(np.mean([r.gaussian_count for r in recs])),
+                    "peak_vram_mb": float(np.max([r.peak_vram_mb for r in recs])),
+                    "render_fps": fps_mean,
+                    "render_ms_per_view": 1000.0 / max(fps_mean, 1e-9),
+                    "direct_render_ms_per_view": 1000.0 / max(direct_fps, 1e-9),
+                    "gt_type": recs[0].gt_type,
+                }
+            up_md = format_markdown_table(up_agg)
+            print(f"=== Upsample Control (1x -> bicubic) | {args.model} on {args.dataset} | filter={flt} ===")
+            print(up_md + "\n", flush=True)
+            entry["upsample_control"] = {str(s): up_agg[s] for s in up_agg}
+            entry["upsample_control_markdown"] = up_md
         by_filter_out[flt] = entry
 
     # Preserve backwards-compatible top-level keys when single filter requested
@@ -1536,6 +1669,11 @@ def build_argparser() -> argparse.ArgumentParser:
         "--supersample_control",
         action="store_true",
         help="Also evaluate supersample+downsample control (render 1x -> area-downsample to <1x) with render cost.",
+    )
+    p.add_argument(
+        "--upsample_control",
+        action="store_true",
+        help="Also evaluate 1x render + bicubic upsample control to >1x scales (e.g. DL3DV real 2x HR).",
     )
     return p
 

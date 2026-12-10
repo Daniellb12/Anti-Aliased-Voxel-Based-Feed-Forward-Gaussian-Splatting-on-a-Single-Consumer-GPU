@@ -32,7 +32,7 @@
 |---|---|---|
 | **RE10K Full Train Split** | `C:\Users\Daniel\740_Test_Piece\re10k\train\` | **4,866 / 4,866** `.torch` chunks (**66,033 scenes**, 481.3 GB) from `lhmd/re10k_torch` |
 | **RE10K Test Split (frozen)** | `C:\Users\Daniel\740_Test_Piece\re10k\test\` | 50-scene eval split (`eval/splits/re10k_eval_6v.json`) |
-| **DL3DV 960p Test (frozen)** | `C:\Users\Daniel\740_Test_Piece\dl3dv_bench_960\test\` | 30-scene zero-shot split (`eval/splits/dl3dv_eval_{6v,2v}.json`); native `540×960` gives **real `512×512` (`2×`) HR GT** |
+| **DL3DV 960p Test (frozen)** | `C:\Users\Daniel\740_Test_Piece\dl3dv\test\` | 30-scene zero-shot split (`eval/splits/dl3dv_eval_{6v,2v}.json`); native `540×960` gives **real `512×512` (`2×`) HR GT** |
 | **Pretrained VolSplat RE10K** | `C:\Users\Daniel\740_Test_Piece\volsplat-re10k-256x256\volsplat-re10k-256x256.ckpt` | 6v RE10K baseline (`31.16 dB` @ `1×`) |
 | **Phase 2 Final Checkpoints** | `scale-splat/outputs/p2_{1_mip2d,2_bandlimit3d,3a_both_no_obal,3b_both_obal,5_strong_baseline_ms}/ckpt_step_030000.pt` | All 5 trained 30K steps (`4v` ctx, full RE10K train, `0` NaNs, includes `filter_spec` + `git_commit`) |
 | **Best Phase 2 Single-Scale Ckpt** | `scale-splat/outputs/p2_3a_both_no_obal/ckpt_step_030000.pt` | **Recommended Phase 3 initialization checkpoint** |

@@ -133,8 +133,27 @@ def _cast_fp32(obj):
     return obj
 
 
-def apply_12gb_freeze_and_bf16_2d(model: nn.Module) -> List[nn.Parameter]:
-    """Apply Plan 3's 12 GB recipe: freeze 2D encoders in bf16+no_grad; train 3D branch in fp32."""
+def freeze_bn_running_stats(module: nn.Module) -> int:
+    """Freeze BatchNorm / MinkowskiBatchNorm running_mean & running_var while keeping affine params trainable.
+
+    Prevents batch_size=1 / 4-view fine-tuning from shifting running stats away from 6-view eval density.
+    """
+    frozen_count = 0
+    for m in module.modules():
+        cls_name = m.__class__.__name__
+        if isinstance(m, nn.modules.batchnorm._BatchNorm) or "BatchNorm" in cls_name:
+            m.eval()
+            frozen_count += 1
+    return frozen_count
+
+
+def apply_12gb_freeze_and_bf16_2d(model: nn.Module, freeze_bn_stats: bool = True) -> List[nn.Parameter]:
+    """Apply Plan 3's 12 GB recipe: freeze 2D encoders in bf16+no_grad; train 3D branch in fp32.
+
+    When `freeze_bn_stats=True` (default), BatchNorm / MinkowskiBatchNorm layers in the trainable
+    3D branch are kept in `.eval()` mode so their running_mean/running_var stay calibrated while
+    their affine weight/bias parameters remain trainable.
+    """
     for p in model.encoder.depth_predictor.parameters():
         p.requires_grad = False
     for p in model.encoder.feature_upsampler.parameters():
@@ -145,6 +164,11 @@ def apply_12gb_freeze_and_bf16_2d(model: nn.Module) -> List[nn.Parameter]:
     model.encoder.spare_unet.train()
     model.encoder.gaussian_head.train()
     model.encoder.gaussian_adapter.train()
+    if freeze_bn_stats:
+        freeze_bn_running_stats(model.encoder.gaussian_regressor)
+        freeze_bn_running_stats(model.encoder.spare_unet)
+        freeze_bn_running_stats(model.encoder.gaussian_head)
+        freeze_bn_running_stats(model.encoder.gaussian_adapter)
 
     orig_dp_fwd = model.encoder.depth_predictor.forward
     orig_fu_fwd = model.encoder.feature_upsampler.forward
