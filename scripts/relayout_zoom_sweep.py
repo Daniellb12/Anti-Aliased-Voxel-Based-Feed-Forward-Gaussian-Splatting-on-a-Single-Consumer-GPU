@@ -2,7 +2,7 @@
 """CPU-only: re-layout fig_zoom_sweep from existing PNG tiles (no GPU).
 
 Fixes overprinted scale labels: one header row of scales; GT/VolSplat/Ours in a left margin.
-Writes 4-scene appendix PNG and 2-scene report-body PDF.
+Writes the appendix PNG, report-body PDF, and four README panels for Fig. 3.
 """
 from __future__ import annotations
 
@@ -31,6 +31,7 @@ SCENES = [
     ("e374bd9f7b295de5", "attic"),
 ]
 BODY = {"b4ccda687d2470b1", "e374bd9f7b295de5"}
+FIG3_DIR = REPO / "reports/figures/fig3"
 
 
 def _font(size: int):
@@ -104,6 +105,28 @@ def compose(
     return canvas
 
 
+def write_fig3_panels(all_tiles: Sequence[Sequence[Sequence[Image.Image]]]) -> None:
+    """Put the paper's two scenes first; keep labels legible at half README width."""
+    FIG3_DIR.mkdir(parents=True, exist_ok=True)
+    font = _font(30)
+    margin = max(int(font.getlength(name)) for name in METHODS) + 32
+    header = 56
+    step = TILE + PAD
+    order = sorted(range(len(SCENES)), key=lambda i: SCENES[i][0] not in BODY)
+    for letter, index in zip("abcd", order):
+        panel = Image.new("RGB", (margin + len(SCALES) * step, header + len(METHODS) * step), "#161616")
+        draw = ImageDraw.Draw(panel)
+        for col, scale in enumerate(SCALES):
+            x = margin + col * step + TILE // 2
+            draw.text((x, header // 2), scale, font=font, anchor="mm", fill="white")
+        for row, method in enumerate(METHODS):
+            y = header + row * step
+            draw.text((margin - 16, y + TILE // 2), method, font=font, anchor="rm", fill="white")
+            for col, tile in enumerate(all_tiles[index][row]):
+                panel.paste(tile, (margin + col * step, y))
+        panel.save(FIG3_DIR / f"scene_{letter}.png")
+
+
 def main() -> None:
     if not SRC.is_file() and not SRC_RAW.is_file():
         raise SystemExit(f"Missing source figure: {SRC}")
@@ -113,6 +136,7 @@ def main() -> None:
         print(f"Cached raw tiles source -> {SRC_RAW}", flush=True)
     src = Image.open(SRC_RAW if SRC_RAW.is_file() else SRC).convert("RGB")
     all_tiles = extract_tiles_from_old_layout(src)
+    write_fig3_panels(all_tiles)
 
     fig4 = compose(
         all_tiles,

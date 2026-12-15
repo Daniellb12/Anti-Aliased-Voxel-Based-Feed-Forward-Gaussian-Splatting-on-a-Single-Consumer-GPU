@@ -2,6 +2,31 @@
 
 Feed-forward 3D Gaussian prediction with **scale-aware** evaluation at five output resolutions (`1/4x … 4x`) on the official RE10K index (709 scenes), plus ACID / DL3DV where noted.
 
+## Fig. 3 — Multi-scale comparisons on RE10K
+
+Each scene uses six input views. Rows show ground truth (GT), VolSplat, and our `flat_IN` model. Columns show the output scale from ¼× to 4×. Select a panel to inspect it at full resolution.
+
+<table>
+  <tr>
+    <th>Scene A · Stairs</th>
+    <th>Scene B · Attic</th>
+  </tr>
+  <tr>
+    <td><a href="reports/figures/fig3/scene_a.png"><img src="reports/figures/fig3/scene_a.png" alt="Scene A: stair railing, comparing GT, VolSplat and Ours at five scales"></a></td>
+    <td><a href="reports/figures/fig3/scene_b.png"><img src="reports/figures/fig3/scene_b.png" alt="Scene B: attic, comparing GT, VolSplat and Ours at five scales"></a></td>
+  </tr>
+  <tr>
+    <th>Scene C · Bedroom</th>
+    <th>Scene D · Bathroom</th>
+  </tr>
+  <tr>
+    <td><a href="reports/figures/fig3/scene_c.png"><img src="reports/figures/fig3/scene_c.png" alt="Scene C: bedroom, comparing GT, VolSplat and Ours at five scales"></a></td>
+    <td><a href="reports/figures/fig3/scene_d.png"><img src="reports/figures/fig3/scene_d.png" alt="Scene D: bathroom, comparing GT, VolSplat and Ours at five scales"></a></td>
+  </tr>
+</table>
+
+[Scenes A and B (report PDF)](reports/figures/fig_zoom_sweep_2scene.pdf) · [All four scenes with RE10K IDs (appendix)](reports/phase3/fig_zoom_sweep_4scene.png)
+
 ## Hardware recipe
 
 | Item | Value |
@@ -48,6 +73,7 @@ python -u scripts/plot_report_figures.py
 
 # Zoom grids (CPU relayout from cached raw tiles; no GPU)
 python -u scripts/relayout_zoom_sweep.py
+# → reports/figures/fig3/scene_{a,b,c,d}.png (README)
 # → reports/phase3/fig_zoom_sweep_4scene.png (appendix)
 # → reports/phase3/fig_zoom_sweep_2scene.pdf + reports/figures/fig_zoom_sweep_2scene.pdf (body)
 
