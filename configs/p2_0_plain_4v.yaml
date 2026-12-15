@@ -1,0 +1,43 @@
+# Control: VolSplat 4-view fine-tune, keep dilation, no 3D band-limit, 1x loss only.
+# Isolates how much of the 1x gap vs VolSplat comes from 4-view training (vs p2_3a filters).
+run_name: p2_0_plain_4v
+description: "4 ctx views, VolSplat dilation (no 2D mip), no 3D band-limit, 1x loss, same recipe as p2_3a"
+seed: 111123
+
+model:
+  volsplat_root: third_party/volsplat
+  pretrained_checkpoint: /mnt/c/Users/Daniel/740_Test_Piece/volsplat-re10k-256x256/volsplat-re10k-256x256.ckpt
+  renderer: dilation
+  eps2d: 0.3
+  use_bandlimit3d: false
+  sigma_s: 0.2
+  opacity_balancing: false
+  opacity_cap: 0.6
+  tau_alpha_train: 0.1
+  tau_alpha_test: 0.001
+
+data:
+  dataset_root: /mnt/c/Users/Daniel/740_Test_Piece/re10k
+  image_size: 256
+  num_context_views: 4
+  num_target_views: 4
+  min_context_gap: 20
+  max_context_gap: 50
+  num_workers: 4
+  min_train_chunks: 1500
+
+training:
+  max_steps: 30000
+  lr: 1.0e-4
+  min_lr: 1.0e-5
+  warmup_steps: 1000
+  weight_decay: 0.01
+  grad_clip_norm: 0.5
+  lpips_weight: 0.05
+  lpips_views: 2
+  train_scales: [1.0]
+  use_recompute: true
+  log_every: 100
+  val_every: 5000
+  save_every: 5000
+  output_dir: outputs/p2_0_plain_4v

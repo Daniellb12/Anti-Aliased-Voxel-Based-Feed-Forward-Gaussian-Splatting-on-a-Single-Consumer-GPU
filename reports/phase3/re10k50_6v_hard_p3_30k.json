@@ -1,0 +1,97 @@
+{
+  "ckpt": "outputs/p3_main_octree_k1/ckpt_step_030000.pt",
+  "step": 30000,
+  "num_scenes": 50,
+  "num_context_views": 6,
+  "rule": "footprint",
+  "soft": false,
+  "voxel_sizes": [
+    0.064,
+    0.032,
+    0.016,
+    0.008,
+    0.004
+  ],
+  "nyquist_k": 1.0,
+  "mean_voxels_per_level": [
+    73388.5,
+    102208.9,
+    138374.5,
+    66632.2,
+    4814.0
+  ],
+  "mean_total_voxels": 385418.1,
+  "elapsed_s": 205.0,
+  "scales": {
+    "0.25x": {
+      "psnr": 30.773,
+      "ssim": 0.9527,
+      "lpips": 0.0384,
+      "fps": 115.2,
+      "mean_rendered_gs": 98119.7,
+      "rendered_gs_per_level": [
+        67343.0,
+        23502.0,
+        6265.0,
+        822.0,
+        188.0
+      ]
+    },
+    "0.5x": {
+      "psnr": 30.823,
+      "ssim": 0.9372,
+      "lpips": 0.0542,
+      "fps": 119.7,
+      "mean_rendered_gs": 194373.2,
+      "rendered_gs_per_level": [
+        47740.0,
+        60951.0,
+        67505.0,
+        16952.0,
+        1225.0
+      ]
+    },
+    "1x": {
+      "psnr": 28.995,
+      "ssim": 0.9135,
+      "lpips": 0.1027,
+      "fps": 119.9,
+      "mean_rendered_gs": 264115.2,
+      "rendered_gs_per_level": [
+        38774.0,
+        47685.0,
+        109014.0,
+        63979.0,
+        4663.0
+      ]
+    },
+    "2x": {
+      "psnr": 28.773,
+      "ssim": 0.9122,
+      "lpips": 0.1667,
+      "fps": 116.4,
+      "mean_rendered_gs": 264304.9,
+      "rendered_gs_per_level": [
+        38774.0,
+        47624.0,
+        108952.0,
+        64141.0,
+        4814.0
+      ]
+    },
+    "4x": {
+      "psnr": 28.67,
+      "ssim": 0.9229,
+      "lpips": 0.2129,
+      "fps": 105.5,
+      "mean_rendered_gs": 264304.9,
+      "rendered_gs_per_level": [
+        38774.0,
+        47624.0,
+        108952.0,
+        64141.0,
+        4814.0
+      ]
+    }
+  }
+}

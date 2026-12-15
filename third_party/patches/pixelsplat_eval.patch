@@ -1,0 +1,48 @@
+diff --git a/config/dataset/re10k.yaml b/config/dataset/re10k.yaml
+index 48127b1..0aa4b51 100644
+--- a/config/dataset/re10k.yaml
++++ b/config/dataset/re10k.yaml
+@@ -5,6 +5,7 @@ name: re10k
+ roots: [datasets/re10k]
+ make_baseline_1: true
+ augment: true
++test_chunk_interval: 1
+ 
+ image_shape: [180, 320]
+ background_color: [0.0, 0.0, 0.0]
+diff --git a/src/dataset/dataset_re10k.py b/src/dataset/dataset_re10k.py
+index b510336..c1e1a78 100644
+--- a/src/dataset/dataset_re10k.py
++++ b/src/dataset/dataset_re10k.py
+@@ -29,6 +29,7 @@ class DatasetRE10kCfg(DatasetCfgCommon):
+     max_fov: float
+     make_baseline_1: bool
+     augment: bool
++    test_chunk_interval: int = 1
+ 
+ 
+ class DatasetRE10k(IterableDataset):
+@@ -64,6 +65,9 @@ class DatasetRE10k(IterableDataset):
+         if self.cfg.overfit_to_scene is not None:
+             chunk_path = self.index[self.cfg.overfit_to_scene]
+             self.chunks = [chunk_path] * len(self.chunks)
++        if self.stage == "test":
++            # Match MVSplat/DepthSplat ACID protocol (every Nth chunk).
++            self.chunks = self.chunks[:: max(1, int(cfg.test_chunk_interval))]
+ 
+     def shuffle(self, lst: list) -> list:
+         indices = torch.randperm(len(lst))
+diff --git a/src/evaluation/evaluation_index_generator.py b/src/evaluation/evaluation_index_generator.py
+index 499028f..2db739c 100644
+--- a/src/evaluation/evaluation_index_generator.py
++++ b/src/evaluation/evaluation_index_generator.py
+@@ -28,7 +28,8 @@ class EvaluationIndexGeneratorCfg:
+ 
+ @dataclass
+ class IndexEntry:
+-    context: tuple[int, int]
++    # Variable-length context so official 6-view VolSplat/RE10K indices load (stock was 2-view).
++    context: tuple[int, ...]
+     target: tuple[int, ...]
+ 
+ 

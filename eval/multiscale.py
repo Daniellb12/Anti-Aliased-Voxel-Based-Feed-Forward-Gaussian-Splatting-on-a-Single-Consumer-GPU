@@ -1388,6 +1388,24 @@ def run_eval(args: argparse.Namespace) -> Dict[str, object]:
 
         batch = _move_to_cuda(batch)
         batch = model.data_shim(batch)
+        if getattr(args, "slice_ctx_views", None) is not None:
+            ctx = batch["context"]
+            v_all = ctx["image"].shape[1]
+            if v_all > args.slice_ctx_views:
+                ctx_idx = (
+                    torch.linspace(0, v_all - 1, args.slice_ctx_views)
+                    .round()
+                    .long()
+                    .to(ctx["image"].device)
+                )
+                batch["context"] = {
+                    k: (
+                        val[:, ctx_idx]
+                        if torch.is_tensor(val) and val.ndim >= 2 and val.shape[1] == v_all
+                        else val
+                    )
+                    for k, val in ctx.items()
+                }
         scene = batch["scene"][0]
         scene_names.append(scene)
 
@@ -1605,7 +1623,8 @@ def run_eval(args: argparse.Namespace) -> Dict[str, object]:
         "eps2d": effective_eps2d,
         "lod": args.lod,
         "focal_scale": args.focal_scale,
-        "num_context_views": args.num_context_views,
+        "num_context_views": int(args.slice_ctx_views or args.num_context_views),
+        "slice_ctx_views": args.slice_ctx_views,
         "num_scenes": len(scene_names),
         "scenes": scene_names,
         "results_by_filter": by_filter_out,
@@ -1649,6 +1668,12 @@ def build_argparser() -> argparse.ArgumentParser:
         default="third_party/volsplat/assets/re10k_evaluation/evaluation_index_re10k.json",
     )
     p.add_argument("--num_context_views", type=int, default=6)
+    p.add_argument(
+        "--slice_ctx_views",
+        type=int,
+        default=None,
+        help="Evenly subsample context views (e.g. 4-of-6) after loading the official 6v index.",
+    )
     p.add_argument("--test_chunk_interval", type=int, default=10)
     p.add_argument("--scales", type=str, default="0.25,0.5,1,2,4")
     p.add_argument("--focal_scale", type=float, default=1.0)

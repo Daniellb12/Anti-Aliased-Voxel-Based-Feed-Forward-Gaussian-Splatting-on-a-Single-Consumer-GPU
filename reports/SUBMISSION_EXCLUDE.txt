@@ -1,0 +1,38 @@
+# Paths / patterns to exclude from the grading submission zip
+# Used by scripts/make_submission_zip.sh
+
+outputs/**
+!outputs/.gitkeep
+
+# Smoke / aborted / invalid
+**/*_aborted*
+**/smoke*
+reports/**/smoke*
+reports/phase3/smoke100_eval.json
+reports/phase2/*.invalid_mip.json
+reports/phase3/fig_zoom_sweep_4scene_raw.png
+
+**/__pycache__/**
+**/.pytest_cache/**
+**/*.pt
+**/*.ckpt
+**/wandb/**
+**/.cache/**
+**/*.log
+
+# Heavy third_party trees (keep pins + patches only)
+third_party/mvsplat/**
+third_party/pixelsplat/**
+third_party/hisplat/**
+third_party/anysplat/**
+third_party/depthsplat/**
+third_party/volsplat/**
+third_party/volodsplat/**
+!third_party/PINNED_COMMITS.txt
+!third_party/patches/**
+!third_party/patches/**
+
+# Local agent helpers
+outputs/_*.sh
+scripts/_*.py
+scripts/_*.sh

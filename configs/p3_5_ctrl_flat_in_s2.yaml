@@ -1,0 +1,47 @@
+name: p3_5_ctrl_flat_in_s2
+output_dir: outputs/p3_5_ctrl_flat_in_s2
+volsplat_root: third_party/volsplat
+init_ckpt: outputs/p2_3a_both_no_obal/ckpt_step_030000_bn6v.pt
+dataset_root: /mnt/c/Users/Daniel/740_Test_Piece/re10k
+
+# Extra seed (222234) of flat_IN (multi-scale 1:0.5:0.5)
+voxel_sizes: [0.001]
+nyquist_k: 1.0
+gate_mode: all
+score_threshold: 0.0
+max_total_voxels_mult: 1.0
+scale_floor_c: 0.0
+offset_mult: 3.0
+blend_width: 1.0
+
+eps2d: 0.1
+sigma_s: 0.2
+
+num_context_views: 4
+num_target_views: 4
+min_context_gap: 20
+max_context_gap: 50
+use_recompute: true
+freeze_bn_stats: true
+flush_reserved_gb: 8.5
+
+max_steps: 30000
+lr: 3.0e-5
+new_lr_mult: 10.0
+min_lr: 2.0e-6
+warmup_steps: 200
+weight_decay: 1.0e-4
+grad_clip: 1.0
+
+scale_weights:
+  "1x": 1.0
+  "0.5x": 0.5
+  "0.25x": 0.5
+lpips_weight: 0.05
+standalone_weight: 0.0
+score_loss_weight: 0.0
+
+log_every: 50
+save_every: 2500
+num_workers: 2
+seed: 222234

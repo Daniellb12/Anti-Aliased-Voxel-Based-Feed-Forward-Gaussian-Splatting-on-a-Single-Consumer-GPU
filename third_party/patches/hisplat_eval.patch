@@ -1,0 +1,47 @@
+diff --git a/src/dataset/view_sampler/__init__.py b/src/dataset/view_sampler/__init__.py
+index 89c66e3..745d101 100644
+--- a/src/dataset/view_sampler/__init__.py
++++ b/src/dataset/view_sampler/__init__.py
+@@ -32,20 +32,37 @@ def get_view_sampler(
+     cameras_are_circular: bool,
+     step_tracker: StepTracker | None,
+ ) -> ViewSampler[Any]:
+-    # TODO: only a temporary fix, need to support cfg input
++    # Prefer Hydra overrides (absolute official index + requested nctx) when present.
+     if not stage == "train":
+-        dataset_name = get_cfg().dataset.roots[0].split("/")[-1]
++        g = get_cfg()
++        try:
++            index_path = Path(str(g.dataset.view_sampler.index_path))
++            nctx = int(g.dataset.view_sampler.num_context_views)
++            if index_path.is_file():
++                cfg = ViewSamplerEvaluationCfg(
++                    name="evaluation", index_path=index_path, num_context_views=nctx
++                )
++                return VIEW_SAMPLERS[cfg.name](
++                    cfg, stage, overfit, cameras_are_circular, step_tracker
++                )
++        except Exception:
++            pass
++        dataset_name = g.dataset.roots[0].split("/")[-1]
+         if dataset_name == "dtu":
+-            index_path = f'assets/evaluation_index_dtu_nctx{get_cfg().dataset.view_sampler.num_context_views}.json'
++            index_path = f'assets/evaluation_index_dtu_nctx{g.dataset.view_sampler.num_context_views}.json'
+         elif dataset_name == "re10k":
+             index_path = "assets/evaluation_index_re10k.json"
+         elif dataset_name == "acid":
+             index_path = "assets/evaluation_index_acid.json"
+         elif dataset_name == "replica":
+-            index_path = f"assets/evaluation_index_replica_nctx{get_cfg().dataset.view_sampler.num_context_views}.json"
++            index_path = f"assets/evaluation_index_replica_nctx{g.dataset.view_sampler.num_context_views}.json"
+         else:
+             index_path = None
+-        cfg = ViewSamplerEvaluationCfg(name="evaluation", index_path=Path(index_path), num_context_views=2)
++        cfg = ViewSamplerEvaluationCfg(
++            name="evaluation",
++            index_path=Path(index_path),
++            num_context_views=int(g.dataset.view_sampler.num_context_views),
++        )
+ 
+     return VIEW_SAMPLERS[cfg.name](
+         cfg,

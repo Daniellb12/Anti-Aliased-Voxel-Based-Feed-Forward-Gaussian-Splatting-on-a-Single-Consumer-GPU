@@ -1,0 +1,1237 @@
+[
+  {
+    "table": "main_re10k_official",
+    "cell": "VolSplat/6v/1/4x",
+    "json": "reports/phase2/official_re10k_6v_volsplat_baseline.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "VolSplat/6v/1/2x",
+    "json": "reports/phase2/official_re10k_6v_volsplat_baseline.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "VolSplat/6v/1x",
+    "json": "reports/phase2/official_re10k_6v_volsplat_baseline.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "VolSplat/6v/2x",
+    "json": "reports/phase2/official_re10k_6v_volsplat_baseline.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "VolSplat/6v/4x",
+    "json": "reports/phase2/official_re10k_6v_volsplat_baseline.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "VolSplat/6v/mean",
+    "json": "reports/phase2/official_re10k_6v_volsplat_baseline.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "VolSplat/4v/1/4x",
+    "json": "reports/phase2/official_re10k_4v_volsplat_baseline.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "VolSplat/4v/1/2x",
+    "json": "reports/phase2/official_re10k_4v_volsplat_baseline.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "VolSplat/4v/1x",
+    "json": "reports/phase2/official_re10k_4v_volsplat_baseline.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "VolSplat/4v/2x",
+    "json": "reports/phase2/official_re10k_4v_volsplat_baseline.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "VolSplat/4v/4x",
+    "json": "reports/phase2/official_re10k_4v_volsplat_baseline.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "VolSplat/4v/mean",
+    "json": "reports/phase2/official_re10k_4v_volsplat_baseline.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_1 mip2d/6v/1/4x",
+    "json": "reports/phase2/official_re10k_6v_p2_1_mip2d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_1 mip2d/6v/1/2x",
+    "json": "reports/phase2/official_re10k_6v_p2_1_mip2d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_1 mip2d/6v/1x",
+    "json": "reports/phase2/official_re10k_6v_p2_1_mip2d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_1 mip2d/6v/2x",
+    "json": "reports/phase2/official_re10k_6v_p2_1_mip2d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_1 mip2d/6v/4x",
+    "json": "reports/phase2/official_re10k_6v_p2_1_mip2d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_1 mip2d/6v/mean",
+    "json": "reports/phase2/official_re10k_6v_p2_1_mip2d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_1 mip2d/4v/1/4x",
+    "json": "reports/phase2/official_re10k_4v_p2_1_mip2d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_1 mip2d/4v/1/2x",
+    "json": "reports/phase2/official_re10k_4v_p2_1_mip2d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_1 mip2d/4v/1x",
+    "json": "reports/phase2/official_re10k_4v_p2_1_mip2d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_1 mip2d/4v/2x",
+    "json": "reports/phase2/official_re10k_4v_p2_1_mip2d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_1 mip2d/4v/4x",
+    "json": "reports/phase2/official_re10k_4v_p2_1_mip2d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_1 mip2d/4v/mean",
+    "json": "reports/phase2/official_re10k_4v_p2_1_mip2d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_2 bandlimit3d/6v/1/4x",
+    "json": "reports/phase2/official_re10k_6v_p2_2_bandlimit3d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_2 bandlimit3d/6v/1/2x",
+    "json": "reports/phase2/official_re10k_6v_p2_2_bandlimit3d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_2 bandlimit3d/6v/1x",
+    "json": "reports/phase2/official_re10k_6v_p2_2_bandlimit3d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_2 bandlimit3d/6v/2x",
+    "json": "reports/phase2/official_re10k_6v_p2_2_bandlimit3d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_2 bandlimit3d/6v/4x",
+    "json": "reports/phase2/official_re10k_6v_p2_2_bandlimit3d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_2 bandlimit3d/6v/mean",
+    "json": "reports/phase2/official_re10k_6v_p2_2_bandlimit3d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_2 bandlimit3d/4v/1/4x",
+    "json": "reports/phase2/official_re10k_4v_p2_2_bandlimit3d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_2 bandlimit3d/4v/1/2x",
+    "json": "reports/phase2/official_re10k_4v_p2_2_bandlimit3d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_2 bandlimit3d/4v/1x",
+    "json": "reports/phase2/official_re10k_4v_p2_2_bandlimit3d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_2 bandlimit3d/4v/2x",
+    "json": "reports/phase2/official_re10k_4v_p2_2_bandlimit3d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_2 bandlimit3d/4v/4x",
+    "json": "reports/phase2/official_re10k_4v_p2_2_bandlimit3d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_2 bandlimit3d/4v/mean",
+    "json": "reports/phase2/official_re10k_4v_p2_2_bandlimit3d.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3a/6v/1/4x",
+    "json": "reports/phase2/official_re10k_6v_p2_3a_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3a/6v/1/2x",
+    "json": "reports/phase2/official_re10k_6v_p2_3a_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3a/6v/1x",
+    "json": "reports/phase2/official_re10k_6v_p2_3a_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3a/6v/2x",
+    "json": "reports/phase2/official_re10k_6v_p2_3a_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3a/6v/4x",
+    "json": "reports/phase2/official_re10k_6v_p2_3a_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3a/6v/mean",
+    "json": "reports/phase2/official_re10k_6v_p2_3a_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3a/4v/1/4x",
+    "json": "reports/phase2/official_re10k_4v_p2_3a_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3a/4v/1/2x",
+    "json": "reports/phase2/official_re10k_4v_p2_3a_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3a/4v/1x",
+    "json": "reports/phase2/official_re10k_4v_p2_3a_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3a/4v/2x",
+    "json": "reports/phase2/official_re10k_4v_p2_3a_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3a/4v/4x",
+    "json": "reports/phase2/official_re10k_4v_p2_3a_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3a/4v/mean",
+    "json": "reports/phase2/official_re10k_4v_p2_3a_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3b/6v/1/4x",
+    "json": "reports/phase2/official_re10k_6v_p2_3b_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3b/6v/1/2x",
+    "json": "reports/phase2/official_re10k_6v_p2_3b_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3b/6v/1x",
+    "json": "reports/phase2/official_re10k_6v_p2_3b_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3b/6v/2x",
+    "json": "reports/phase2/official_re10k_6v_p2_3b_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3b/6v/4x",
+    "json": "reports/phase2/official_re10k_6v_p2_3b_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3b/6v/mean",
+    "json": "reports/phase2/official_re10k_6v_p2_3b_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3b/4v/1/4x",
+    "json": "reports/phase2/official_re10k_4v_p2_3b_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3b/4v/1/2x",
+    "json": "reports/phase2/official_re10k_4v_p2_3b_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3b/4v/1x",
+    "json": "reports/phase2/official_re10k_4v_p2_3b_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3b/4v/2x",
+    "json": "reports/phase2/official_re10k_4v_p2_3b_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3b/4v/4x",
+    "json": "reports/phase2/official_re10k_4v_p2_3b_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_3b/4v/mean",
+    "json": "reports/phase2/official_re10k_4v_p2_3b_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_5/6v/1/4x",
+    "json": "reports/phase2/official_re10k_6v_p2_5_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_5/6v/1/2x",
+    "json": "reports/phase2/official_re10k_6v_p2_5_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_5/6v/1x",
+    "json": "reports/phase2/official_re10k_6v_p2_5_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_5/6v/2x",
+    "json": "reports/phase2/official_re10k_6v_p2_5_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_5/6v/4x",
+    "json": "reports/phase2/official_re10k_6v_p2_5_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_5/6v/mean",
+    "json": "reports/phase2/official_re10k_6v_p2_5_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_5/4v/1/4x",
+    "json": "reports/phase2/official_re10k_4v_p2_5_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_5/4v/1/2x",
+    "json": "reports/phase2/official_re10k_4v_p2_5_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_5/4v/1x",
+    "json": "reports/phase2/official_re10k_4v_p2_5_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_5/4v/2x",
+    "json": "reports/phase2/official_re10k_4v_p2_5_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_5/4v/4x",
+    "json": "reports/phase2/official_re10k_4v_p2_5_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_5/4v/mean",
+    "json": "reports/phase2/official_re10k_4v_p2_5_bn6v.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "flat_IN (Ours)/6v/1/4x",
+    "json": "reports/phase3/official_re10k_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "flat_IN (Ours)/6v/1/2x",
+    "json": "reports/phase3/official_re10k_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "flat_IN (Ours)/6v/1x",
+    "json": "reports/phase3/official_re10k_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "flat_IN (Ours)/6v/2x",
+    "json": "reports/phase3/official_re10k_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "flat_IN (Ours)/6v/4x",
+    "json": "reports/phase3/official_re10k_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "flat_IN (Ours)/6v/mean",
+    "json": "reports/phase3/official_re10k_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "flat_IN (Ours)/4v/1/4x",
+    "json": "reports/phase3/official_re10k_4v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "flat_IN (Ours)/4v/1/2x",
+    "json": "reports/phase3/official_re10k_4v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "flat_IN (Ours)/4v/1x",
+    "json": "reports/phase3/official_re10k_4v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "flat_IN (Ours)/4v/2x",
+    "json": "reports/phase3/official_re10k_4v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "flat_IN (Ours)/4v/4x",
+    "json": "reports/phase3/official_re10k_4v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "flat_IN (Ours)/4v/mean",
+    "json": "reports/phase3/official_re10k_4v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "1x-only ablation/6v/1/4x",
+    "json": "reports/phase3/official_re10k_6v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "1x-only ablation/6v/1/2x",
+    "json": "reports/phase3/official_re10k_6v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "1x-only ablation/6v/1x",
+    "json": "reports/phase3/official_re10k_6v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "1x-only ablation/6v/2x",
+    "json": "reports/phase3/official_re10k_6v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "1x-only ablation/6v/4x",
+    "json": "reports/phase3/official_re10k_6v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "1x-only ablation/6v/mean",
+    "json": "reports/phase3/official_re10k_6v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "1x-only ablation/4v/1/4x",
+    "json": "reports/phase3/official_re10k_4v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "1x-only ablation/4v/1/2x",
+    "json": "reports/phase3/official_re10k_4v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "1x-only ablation/4v/1x",
+    "json": "reports/phase3/official_re10k_4v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "1x-only ablation/4v/2x",
+    "json": "reports/phase3/official_re10k_4v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "1x-only ablation/4v/4x",
+    "json": "reports/phase3/official_re10k_4v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "1x-only ablation/4v/mean",
+    "json": "reports/phase3/official_re10k_4v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_0 10K-step control/6v/1/4x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_0 10K-step control/6v/1/2x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_0 10K-step control/6v/1x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_0 10K-step control/6v/2x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_0 10K-step control/6v/4x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_0 10K-step control/6v/mean",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_0 10K-step control/4v/1/4x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_0 10K-step control/4v/1/2x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_0 10K-step control/4v/1x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_0 10K-step control/4v/2x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_0 10K-step control/4v/4x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "p2_0 10K-step control/4v/mean",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "DepthSplat/6v/1/4x",
+    "json": "reports/baselines/official_re10k_6v_depthsplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "DepthSplat/6v/1/2x",
+    "json": "reports/baselines/official_re10k_6v_depthsplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "DepthSplat/6v/1x",
+    "json": "reports/baselines/official_re10k_6v_depthsplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "DepthSplat/6v/2x",
+    "json": "reports/baselines/official_re10k_6v_depthsplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "DepthSplat/6v/4x",
+    "json": "reports/baselines/official_re10k_6v_depthsplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "DepthSplat/6v/mean",
+    "json": "reports/baselines/official_re10k_6v_depthsplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "DepthSplat/4v/1/4x",
+    "json": "reports/baselines/official_re10k_4v_depthsplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "DepthSplat/4v/1/2x",
+    "json": "reports/baselines/official_re10k_4v_depthsplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "DepthSplat/4v/1x",
+    "json": "reports/baselines/official_re10k_4v_depthsplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "DepthSplat/4v/2x",
+    "json": "reports/baselines/official_re10k_4v_depthsplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "DepthSplat/4v/4x",
+    "json": "reports/baselines/official_re10k_4v_depthsplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "DepthSplat/4v/mean",
+    "json": "reports/baselines/official_re10k_4v_depthsplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "MVSplat/6v/1/4x",
+    "json": "reports/baselines/official_re10k_6v_mvsplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "MVSplat/6v/1/2x",
+    "json": "reports/baselines/official_re10k_6v_mvsplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "MVSplat/6v/1x",
+    "json": "reports/baselines/official_re10k_6v_mvsplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "MVSplat/6v/2x",
+    "json": "reports/baselines/official_re10k_6v_mvsplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "MVSplat/6v/4x",
+    "json": "reports/baselines/official_re10k_6v_mvsplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "MVSplat/6v/mean",
+    "json": "reports/baselines/official_re10k_6v_mvsplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "MVSplat/4v/1/4x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "MVSplat/4v/1/2x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "MVSplat/4v/1x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "MVSplat/4v/2x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "MVSplat/4v/4x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "MVSplat/4v/mean",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "pixelSplat/6v/1/4x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "pixelSplat/6v/1/2x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "pixelSplat/6v/1x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "pixelSplat/6v/2x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "pixelSplat/6v/4x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "pixelSplat/6v/mean",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "pixelSplat/4v/1/4x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "pixelSplat/4v/1/2x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "pixelSplat/4v/1x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "pixelSplat/4v/2x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "pixelSplat/4v/4x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "pixelSplat/4v/mean",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "HiSplat/6v/1/4x",
+    "json": "reports/baselines/official_re10k_6v_hisplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "HiSplat/6v/1/2x",
+    "json": "reports/baselines/official_re10k_6v_hisplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "HiSplat/6v/1x",
+    "json": "reports/baselines/official_re10k_6v_hisplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "HiSplat/6v/2x",
+    "json": "reports/baselines/official_re10k_6v_hisplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "HiSplat/6v/4x",
+    "json": "reports/baselines/official_re10k_6v_hisplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "HiSplat/6v/mean",
+    "json": "reports/baselines/official_re10k_6v_hisplat.json"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "HiSplat/4v/1/4x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "HiSplat/4v/1/2x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "HiSplat/4v/1x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "HiSplat/4v/2x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "HiSplat/4v/4x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "HiSplat/4v/mean",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "AnySplat/6v/1/4x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "AnySplat/6v/1/2x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "AnySplat/6v/1x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "AnySplat/6v/2x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "AnySplat/6v/4x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "AnySplat/6v/mean",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "AnySplat/4v/1/4x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "AnySplat/4v/1/2x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "AnySplat/4v/1x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "AnySplat/4v/2x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "AnySplat/4v/4x",
+    "json": "MISSING"
+  },
+  {
+    "table": "main_re10k_official",
+    "cell": "AnySplat/4v/mean",
+    "json": "MISSING"
+  },
+  {
+    "table": "crossover_1x_4v6v",
+    "cell": "VolSplat/6v/1x",
+    "json": "reports/phase2/official_re10k_6v_volsplat_baseline.json"
+  },
+  {
+    "table": "crossover_1x_4v6v",
+    "cell": "VolSplat/4v/1x",
+    "json": "reports/phase2/official_re10k_4v_volsplat_baseline.json"
+  },
+  {
+    "table": "crossover_1x_4v6v",
+    "cell": "flat_IN (Ours)/6v/1x",
+    "json": "reports/phase3/official_re10k_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "crossover_1x_4v6v",
+    "cell": "flat_IN (Ours)/4v/1x",
+    "json": "reports/phase3/official_re10k_4v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "param_voxel_pilots",
+    "cell": "0.001 (flat_IN 30K)/1x",
+    "json": "reports/phase3/re10k50_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "param_voxel_pilots",
+    "cell": "0.001 (flat_IN 30K)/1/4x",
+    "json": "reports/phase3/re10k50_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "param_voxel_pilots",
+    "cell": "0.004 (pilot 10K)/1x",
+    "json": "reports/phase3/re10k50_6v_p3_pilot_single_004.json"
+  },
+  {
+    "table": "param_voxel_pilots",
+    "cell": "0.004 (pilot 10K)/1/4x",
+    "json": "reports/phase3/re10k50_6v_p3_pilot_single_004.json"
+  },
+  {
+    "table": "param_voxel_pilots",
+    "cell": "0.008 (pilot 10K)/1x",
+    "json": "reports/phase3/re10k50_6v_p3_pilot_single_008.json"
+  },
+  {
+    "table": "param_voxel_pilots",
+    "cell": "0.008 (pilot 10K)/1/4x",
+    "json": "reports/phase3/re10k50_6v_p3_pilot_single_008.json"
+  },
+  {
+    "table": "param_pyramid_2c",
+    "cell": "soft/1/4x",
+    "json": "reports/phase3/re10k50_6v_soft_p3_pilot_native_032.json"
+  },
+  {
+    "table": "param_pyramid_2c",
+    "cell": "hard/1/4x",
+    "json": "reports/phase3/re10k50_6v_hard_p3_pilot_native_032.json"
+  },
+  {
+    "table": "param_pyramid_2c",
+    "cell": "native-only/1/4x",
+    "json": "reports/phase3/re10k50_6v_nativeonly_p3_pilot_native_032.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "VolSplat/1/4x",
+    "json": "reports/phase2/official_acid_6v_volsplat_baseline.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "VolSplat/1/2x",
+    "json": "reports/phase2/official_acid_6v_volsplat_baseline.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "VolSplat/1x",
+    "json": "reports/phase2/official_acid_6v_volsplat_baseline.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "VolSplat/2x",
+    "json": "reports/phase2/official_acid_6v_volsplat_baseline.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "VolSplat/4x",
+    "json": "reports/phase2/official_acid_6v_volsplat_baseline.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "VolSplat/mean",
+    "json": "reports/phase2/official_acid_6v_volsplat_baseline.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "flat_IN (Ours)/1/4x",
+    "json": "reports/phase3/official_acid_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "flat_IN (Ours)/1/2x",
+    "json": "reports/phase3/official_acid_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "flat_IN (Ours)/1x",
+    "json": "reports/phase3/official_acid_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "flat_IN (Ours)/2x",
+    "json": "reports/phase3/official_acid_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "flat_IN (Ours)/4x",
+    "json": "reports/phase3/official_acid_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "flat_IN (Ours)/mean",
+    "json": "reports/phase3/official_acid_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "1x-only ablation/1/4x",
+    "json": "reports/phase3/official_acid_6v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "1x-only ablation/1/2x",
+    "json": "reports/phase3/official_acid_6v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "1x-only ablation/1x",
+    "json": "reports/phase3/official_acid_6v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "1x-only ablation/2x",
+    "json": "reports/phase3/official_acid_6v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "1x-only ablation/4x",
+    "json": "reports/phase3/official_acid_6v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "1x-only ablation/mean",
+    "json": "reports/phase3/official_acid_6v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "DepthSplat/1/4x",
+    "json": "reports/baselines/official_acid_6v_depthsplat.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "DepthSplat/1/2x",
+    "json": "reports/baselines/official_acid_6v_depthsplat.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "DepthSplat/1x",
+    "json": "reports/baselines/official_acid_6v_depthsplat.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "DepthSplat/2x",
+    "json": "reports/baselines/official_acid_6v_depthsplat.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "DepthSplat/4x",
+    "json": "reports/baselines/official_acid_6v_depthsplat.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "DepthSplat/mean",
+    "json": "reports/baselines/official_acid_6v_depthsplat.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "MVSplat/1/4x",
+    "json": "reports/baselines/official_acid_6v_mvsplat.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "MVSplat/1/2x",
+    "json": "reports/baselines/official_acid_6v_mvsplat.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "MVSplat/1x",
+    "json": "reports/baselines/official_acid_6v_mvsplat.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "MVSplat/2x",
+    "json": "reports/baselines/official_acid_6v_mvsplat.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "MVSplat/4x",
+    "json": "reports/baselines/official_acid_6v_mvsplat.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "MVSplat/mean",
+    "json": "reports/baselines/official_acid_6v_mvsplat.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "pixelSplat/1/4x",
+    "json": "MISSING"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "pixelSplat/1/2x",
+    "json": "MISSING"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "pixelSplat/1x",
+    "json": "MISSING"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "pixelSplat/2x",
+    "json": "MISSING"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "pixelSplat/4x",
+    "json": "MISSING"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "pixelSplat/mean",
+    "json": "MISSING"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "HiSplat/1/4x",
+    "json": "reports/baselines/official_acid_6v_hisplat.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "HiSplat/1/2x",
+    "json": "reports/baselines/official_acid_6v_hisplat.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "HiSplat/1x",
+    "json": "reports/baselines/official_acid_6v_hisplat.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "HiSplat/2x",
+    "json": "reports/baselines/official_acid_6v_hisplat.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "HiSplat/4x",
+    "json": "reports/baselines/official_acid_6v_hisplat.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "HiSplat/mean",
+    "json": "reports/baselines/official_acid_6v_hisplat.json"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "AnySplat/1/4x",
+    "json": "MISSING"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "AnySplat/1/2x",
+    "json": "MISSING"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "AnySplat/1x",
+    "json": "MISSING"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "AnySplat/2x",
+    "json": "MISSING"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "AnySplat/4x",
+    "json": "MISSING"
+  },
+  {
+    "table": "acid_6v_n173",
+    "cell": "AnySplat/mean",
+    "json": "MISSING"
+  },
+  {
+    "table": "dl3dv_6v",
+    "cell": "VolSplat/1/4x",
+    "json": "reports/phase2/control_volsplat_dl3dv_6v.json"
+  },
+  {
+    "table": "dl3dv_6v",
+    "cell": "VolSplat/1/2x",
+    "json": "reports/phase2/control_volsplat_dl3dv_6v.json"
+  },
+  {
+    "table": "dl3dv_6v",
+    "cell": "VolSplat/1x",
+    "json": "reports/phase2/control_volsplat_dl3dv_6v.json"
+  },
+  {
+    "table": "dl3dv_6v",
+    "cell": "VolSplat/2x",
+    "json": "reports/phase2/control_volsplat_dl3dv_6v.json"
+  },
+  {
+    "table": "dl3dv_6v",
+    "cell": "VolSplat/4x",
+    "json": "reports/phase2/control_volsplat_dl3dv_6v.json"
+  },
+  {
+    "table": "dl3dv_6v",
+    "cell": "VolSplat/mean",
+    "json": "reports/phase2/control_volsplat_dl3dv_6v.json"
+  },
+  {
+    "table": "dl3dv_6v",
+    "cell": "flat_IN (Ours)/1/4x",
+    "json": "reports/phase3/dl3dv_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "dl3dv_6v",
+    "cell": "flat_IN (Ours)/1/2x",
+    "json": "reports/phase3/dl3dv_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "dl3dv_6v",
+    "cell": "flat_IN (Ours)/1x",
+    "json": "reports/phase3/dl3dv_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "dl3dv_6v",
+    "cell": "flat_IN (Ours)/2x",
+    "json": "reports/phase3/dl3dv_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "dl3dv_6v",
+    "cell": "flat_IN (Ours)/4x",
+    "json": "reports/phase3/dl3dv_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "dl3dv_6v",
+    "cell": "flat_IN (Ours)/mean",
+    "json": "reports/phase3/dl3dv_6v_p3_5_ctrl_flat_in.json"
+  },
+  {
+    "table": "dl3dv_6v",
+    "cell": "1x-only ablation/1/4x",
+    "json": "reports/phase3/dl3dv_6v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "dl3dv_6v",
+    "cell": "1x-only ablation/1/2x",
+    "json": "reports/phase3/dl3dv_6v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "dl3dv_6v",
+    "cell": "1x-only ablation/1x",
+    "json": "reports/phase3/dl3dv_6v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "dl3dv_6v",
+    "cell": "1x-only ablation/2x",
+    "json": "reports/phase3/dl3dv_6v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "dl3dv_6v",
+    "cell": "1x-only ablation/4x",
+    "json": "reports/phase3/dl3dv_6v_p3_5_ctrl_flat_in_1xonly.json"
+  },
+  {
+    "table": "dl3dv_6v",
+    "cell": "1x-only ablation/mean",
+    "json": "reports/phase3/dl3dv_6v_p3_5_ctrl_flat_in_1xonly.json"
+  }
+]

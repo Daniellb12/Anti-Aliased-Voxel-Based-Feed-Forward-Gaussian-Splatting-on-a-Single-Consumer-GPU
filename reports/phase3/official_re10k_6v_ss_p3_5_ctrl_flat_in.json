@@ -1,0 +1,21 @@
+{
+  "ckpt": "outputs/p3_5_ctrl_flat_in/ckpt_step_030000.pt",
+  "mode": "supersample_1x_area_downsample",
+  "num_scenes": 709,
+  "num_context_views": 6,
+  "elapsed_s": 696.6,
+  "scales": {
+    "0.25x": {
+      "psnr": 33.262,
+      "ssim": 0.9728,
+      "lpips": 0.021,
+      "fps": 776.6
+    },
+    "0.5x": {
+      "psnr": 31.792,
+      "ssim": 0.9545,
+      "lpips": 0.0412,
+      "fps": 776.1
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "ckpt": "outputs/p3_5_ctrl_flat_in_1xonly/ckpt_step_030000.pt",
+  "step": 30000,
+  "dataset": "dl3dv",
+  "num_scenes": 30,
+  "num_context_views": 6,
+  "rule": "all",
+  "soft": true,
+  "native_only": false,
+  "voxel_sizes": [
+    0.001
+  ],
+  "nyquist_k": 1.0,
+  "mean_voxels_per_level": [
+    393213.6
+  ],
+  "mean_total_voxels": 393213.6,
+  "elapsed_s": 99.1,
+  "scenes": [
+    "032dee9fb0a8bc1b90871dc5fe950080d0bcd3caf166447f44e60ca50ac04ec7",
+    "0853979305f7ecb80bd8fc2c8df916410d471ef04ed5f1a64e9651baa41d7695",
+    "119fd56d3797e2d349ca64ddcc5851463cd13b5974b5b2e4566ed5cf7e02e6c1",
+    "165f5af8bfe32f70595a1c9393a6e442acf7af019998275144f605b89a306557",
+    "1de58be515696102c364b767f296600ffff853d4145a60dd30ece9d935317654",
+    "286239bd0d4436b747987c40f8cbfc0675bb69435d4ab19a3f73b9d816d0c09a",
+    "2f3e1c0f688c84cec67f9a1ea219c54c14ffabf31a046e620dacc690cac2f1bd",
+    "35872363e17af5d173b6a0b09fcf5de94627ad5dc5f8a9ad4c579f3e70b4797a",
+    "3b7529dcccf7097cba31a989536035595e214b0f3775867fd3a62eb186870090",
+    "457e9a1ae777b0c72be723aaeec971b39cc6d5d413d922f981ec9785395f7ca9",
+    "4ff8650b5c1140e98d957fbd1abbe2cfbbb416b37cb9f06f7f376956703801bb",
+    "565553aa894be621e8b4773cac288e60ad0c2cf7edb621be62b348c9a0f78380",
+    "5c3af581028068a3c402c7cbe16ecf9471ddf2897c34ab634b7b1b6cf81aba00",
+    "66fd66cbed40a2d11ecd17ae6d6d60cd60d476616864ecdd351fe69e644f30a1",
+    "71b2dc8a2aa553da09b8b94b9f0d5e8abcca307def74d26301616ee238464d46",
+    "800cf88687a79c232700454c2f5a402e771bc7157037a17b0ce93da365b25575",
+    "8fdc5130f0731360cc053f59049bfe6db509567457c5471c970292966cb34f17",
+    "91afb9910b042f7185c2b8e4b6b24b5785dae4542617b3f8005b5492f6d123f7",
+    "9e9a89ae6fed06d6e2f4749b4b0059f35ca97f848cedc4a14345999e746f7884",
+    "a62c330f5403e2e41a82a74c4e865b705c5706843b992fae2fe2e538b122d984",
+    "af0d7039e64af3959210c235e59425896ac064f4e0f721c437bbd2cf1d8ea910",
+    "b5faa2a8ce980030125717352086bf9ec16c5d994bae3b3a732da3eb67cf4fa8",
+    "c37109a55effe0000f8e40652ca935376e75bcb2a0b56de8eabd20a26e2a0f68",
+    "cd9c981eeb4a9091547af19181b382698e9d9eee0a838c7c9783a8a268af6aee",
+    "d3af8212ae1600f078c4ac1ef3c9369a7f41ee9d005dbd0c545cf43fc35a9a23",
+    "d9f4c746e6fa456323601b8ca05357c5585d34663c765107d901b4fd929d784b",
+    "ded5e4b46aedbef4cdb7bd1db7fc4cc5b00a9979ad6464bdadfab052cd64c101",
+    "e78f8cebd2bd93d960bfaeac18fac0bb2524f15c44288903cd20b73e599e8a81",
+    "ec1e44d4dc0f8fa77610866495f9297a7f82158c43e1777668b84fd4b736c7bc",
+    "f71ac346cd0fc4652a89afb37044887ec3907d37d01d1ceb0ad28e1a780d8e03"
+  ],
+  "scales": {
+    "0.25x": {
+      "psnr": 21.675,
+      "ssim": 0.7443,
+      "lpips": 0.2032,
+      "fps": 317.2,
+      "mean_rendered_gs": 393213.6,
+      "rendered_gs_per_level": [
+        393214.0
+      ]
+    },
+    "0.5x": {
+      "psnr": 20.885,
+      "ssim": 0.6837,
+      "lpips": 0.2851,
+      "fps": 543.4,
+      "mean_rendered_gs": 393213.6,
+      "rendered_gs_per_level": [
+        393214.0
+      ]
+    },
+    "1x": {
+      "psnr": 20.336,
+      "ssim": 0.6442,
+      "lpips": 0.3771,
+      "fps": 650.0,
+      "mean_rendered_gs": 393213.6,
+      "rendered_gs_per_level": [
+        393214.0
+      ]
+    },
+    "2x": {
+      "psnr": 19.576,
+      "ssim": 0.6134,
+      "lpips": 0.4829,
+      "fps": 584.9,
+      "mean_rendered_gs": 393213.6,
+      "rendered_gs_per_level": [
+        393214.0
+      ]
+    },
+    "4x": {
+      "psnr": 20.362,
+      "ssim": 0.7492,
+      "lpips": 0.4608,
+      "fps": 402.9,
+      "mean_rendered_gs": 393213.6,
+      "rendered_gs_per_level": [
+        393214.0
+      ]
+    }
+  }
+}

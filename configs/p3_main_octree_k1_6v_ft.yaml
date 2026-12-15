@@ -1,0 +1,51 @@
+name: p3_main_octree_k1_6v_ft
+output_dir: outputs/p3_main_octree_k1_6v_ft
+volsplat_root: third_party/volsplat
+init_ckpt: outputs/p2_3a_both_no_obal/ckpt_step_030000_bn6v.pt
+dataset_root: /mnt/c/Users/Daniel/740_Test_Piece/re10k
+
+# Five-level footprint-spanning octree ladder (coarsest -> finest)
+voxel_sizes: [0.064, 0.032, 0.016, 0.008, 0.004]
+nyquist_k: 1.0
+gate_mode: gated
+score_threshold: 0.2
+max_total_voxels_mult: 1.0
+scale_floor_c: 0.15
+offset_mult: 0.5
+blend_width: 1.0
+
+# Phase 2 filters
+eps2d: 0.1
+sigma_s: 0.2
+
+# 6v + 2t fine-tune recipe (fits 12 GB with expandable_segments:True)
+num_context_views: 6
+num_target_views: 2
+min_context_gap: 20
+max_context_gap: 50
+use_recompute: true
+freeze_bn_stats: true
+flush_reserved_gb: 9.0
+reset_step_on_resume: true
+
+# Optimization (5K-step 6v polish)
+max_steps: 5000
+lr: 1.0e-5
+new_lr_mult: 5.0
+min_lr: 1.0e-6
+warmup_steps: 200
+weight_decay: 1.0e-4
+grad_clip: 1.0
+
+scale_weights:
+  "1x": 1.0
+  "0.5x": 0.5
+  "0.25x": 0.5
+lpips_weight: 0.05
+standalone_weight: 0.10
+score_loss_weight: 0.05
+
+log_every: 50
+save_every: 2500
+num_workers: 2
+seed: 222234

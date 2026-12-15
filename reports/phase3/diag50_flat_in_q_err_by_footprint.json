@@ -1,0 +1,30 @@
+{
+  "num_scenes": 50,
+  "total_pixels": 1638400,
+  "bins": {
+    "near_<0.008": {
+      "px_frac": 0.2306,
+      "se_vs_ss_frac": 0.1985,
+      "mse_gap_frac": 0.1601,
+      "psnr_direct": 28.587,
+      "psnr_ss": 28.854,
+      "gap_db": 0.267
+    },
+    "mid_0.008_0.032": {
+      "px_frac": 0.6952,
+      "se_vs_ss_frac": 0.7182,
+      "mse_gap_frac": 0.7618,
+      "psnr_direct": 29.463,
+      "psnr_ss": 29.994,
+      "gap_db": 0.531
+    },
+    "far_>0.032": {
+      "px_frac": 0.0742,
+      "se_vs_ss_frac": 0.0833,
+      "mse_gap_frac": 0.0782,
+      "psnr_direct": 29.184,
+      "psnr_ss": 29.66,
+      "gap_db": 0.476
+    }
+  }
+}

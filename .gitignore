@@ -17,9 +17,18 @@ wandb/
 *.ply
 *.mp4
 
+# Local packaging and evaluation byproducts
+/reports/scale-splat_submission.zip
+/reports/**/smoke*.json
+/reports/**/*.invalid_mip.json
+/reports/**/*_aborted*
+/assets/evaluation_index_acid.json
+/assets/evaluation_index_re10k.json
+
 # Third-party repos (pinned in reports/0.2_codebases.md and third_party/PINNED_COMMITS.txt)
 third_party/*/
 !third_party/PINNED_COMMITS.txt
+!third_party/patches/
 
 # Local datasets
 datasets/
