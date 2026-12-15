@@ -1,7 +1,5 @@
 # Anti-Aliased Voxel-Based Feed-Forward Gaussian Splatting on a Single Consumer GPU
 
-Final project for CMSC740 Advanced Computer Graphics (University of Maryland, Fall 2026) by Daniel Brown.
-
 Feed-forward 3D Gaussian splatting models are trained and tested at one image resolution. Rendered at other output scales they show dilation artifacts when zooming out and holes when zooming in. This project brings the anti-aliasing of AA-Splat (a 2D mip filter and a 3D band-limit filter) to the voxel-based model VolSplat, adds instance normalization and a cross-scale loss, and fine-tunes on one 12 GB RTX 3080 Ti. Models are evaluated at five output scales (¼×, ½×, 1×, 2×, 4×) on RealEstate10K (RE10K), ACID and DL3DV.
 
 The method, the experiments and their limitations are described in the project report and its supplementary results PDF. This repository holds the code and every result file behind them.
