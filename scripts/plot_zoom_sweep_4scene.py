@@ -41,12 +41,12 @@ def _loader():
     vs = str((REPO / "third_party/volsplat").resolve())
     if vs not in sys.path:
         sys.path.insert(0, vs)
-    from hydra import compose, initialize_config_di
+    from hydra import compose, initialize_config_dir
     from hydra.core.global_hydra import GlobalHydra
     from src.config import load_typed_root_config
     from src.dataset.data_module import DataModule
     from src.global_cfg import set_cfg
-    from src.misc.step_tracker import StepTracke
+    from src.misc.step_tracker import StepTracker
 
     if GlobalHydra.instance().is_initialized():
         GlobalHydra.instance().clear()

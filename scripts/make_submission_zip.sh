@@ -23,6 +23,10 @@ rsync -a \
   --exclude 'third_party/depthsplat/' \
   --exclude 'third_party/volsplat/' \
   --exclude 'third_party/volodsplat/' \
+  --exclude 'third_party/pavesplat/' \
+  --exclude 'third_party/mip-splatting/' \
+  --exclude 'third_party/octree-gs/' \
+  --exclude 'third_party/sa-gs/' \
   --exclude 'reports/**/smoke*' \
   --exclude 'reports/phase2/*.invalid_mip.json' \
   --exclude 'reports/phase3/smoke100_eval.json' \

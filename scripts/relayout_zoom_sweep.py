@@ -88,7 +88,7 @@ def compose(
     y0 = title_h + header_h
     for si, (sid, nick) in enumerate(scene_meta):
         top = y0 + si * (block_h + scene_gap)
-        # Banner row under the global scale header; text starts in margin, clear of heade
+        # Banner row under the global scale header; text starts in margin, clear of header
         draw.rectangle((0, top, gw, top + banner_h - 2), fill=(32, 32, 32))
         draw.text(
             (PAD + 2, top + 3),
